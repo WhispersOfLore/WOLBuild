@@ -15,7 +15,7 @@ Releases are compatibility and trust commitments. A feature is not releasable me
 
 ## Stable release gate
 
-1. Validate Paper/Minecraft 1.26.2 and Java 21+ baseline.
+1. Validate Paper/Minecraft 1.26.2 and Java 25+ baseline.
 2. Run unit, integration, Paper-server, manual GUI, permission-denial, migration, and relevant performance checks.
 3. Review public API/events, optional-provider fallback, configuration defaults, and upgrade behavior.
 4. Update changelog, feature/API/permission/configuration documents, known issues, backup/rollback instructions, and artifact integrity information.

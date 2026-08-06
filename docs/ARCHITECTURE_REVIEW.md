@@ -108,12 +108,16 @@ WeGo never moves earlier than Phase 9 and never becomes a prerequisite for any e
 
 ## Risks before coding
 
-- **Paper 1.26.2 / Java 21+ toolchain has not been validated against the real Paper API.** This is a moving target; confirm the actual Paper API surface and Gradle/Java toolchain before writing the plugin bootstrap.
+- ~~Paper 1.26.2 / Java 21+ toolchain has not been validated against the real Paper API.~~ **Resolved during Phase 1.** The real `paper-api:26.2.build.98-stable` artifact requires a Java 25 toolchain, not 21. Owner approved Java 25+ as the runtime target; all documentation has been updated accordingly (see "Post-Phase-1 correction" below).
 - **WorldEdit/FAWE API and version behavior may constrain the schematic/async design.** Format support, cancellation, and scheduler interaction need to be verified against real WorldEdit versions, not assumed.
 - **LuckPerms reload/unavailability behavior is unspecified.** The permission model assumes LuckPerms is always resolvable; what happens to in-flight sessions during a LuckPerms reload or brief outage needs a defined (likely fail-closed) behavior before Phase 2 is considered done.
 - **Large payload and concurrent-placement budgets are named but not sized.** Multiple docs (Schematic Save/Load, Placement System, Preview Mode) require configurable volume/queue/concurrency limits without specifying starting numbers; Phase 3/6 implementation will need working defaults, not just the concept.
 - **Optional-provider failure mid-session is a broad surface.** Every optional adapter must not leave stale menus, preview state, or authorization assumptions if it drops mid-use — this is stated as a requirement (ADR-009) but has no test-matrix document yet; needs one before Phase 9 and ideally before Phase 5 (GUI framework), since GUI stale-state handling is foundational.
 - **The seven feature docs with superseded legacy sections are still large.** The supersession marker resolves the contradiction, but an implementer skimming quickly could still misread the legacy section as current. If time allows before Phase 4/6/7, trimming those files down to just the Engineering Specification (moving genuinely useful brainstorm items, like future-tool ideas, into docs/features/Future-Features.md) would remove the risk entirely rather than just labeling it.
+
+## Post-Phase-1 correction
+
+Phase 1 implementation (building against the real, live Maven artifacts) proved one assumption in this review wrong: `io.papermc.paper:paper-api:26.2.build.98-stable` and `worldedit-bukkit:7.4.4` only resolve against a Java 25+ Gradle toolchain, not Java 21+ as stated throughout the pre-implementation documentation (item 1 in "Fixes applied," above, and the now-resolved risk item). The owner confirmed Java 25+ as the real target rather than pinning to an older Paper build. All documentation (README.md, CURRENT_STATE.md, docs/PRODUCT_REQUIREMENTS.md, docs/ARCHITECTURE_AUDIT.md, docs/DEPENDENCIES.md, docs/RELEASE_PROCESS.md, docs/FAQ.md, docs/CODING_STANDARDS.md, VISION_2030.md, docs/references/Paper-1.21.6.md, docs/references/Minecraft-1.21.6.md, CHANGELOG.md) now reads Java 25+. This is the expected shape of "treat documentation as source of truth, update only when implementation proves an assumption incorrect" — the Java version was a factual claim about a real artifact, not a design choice, so it was corrected rather than preserved.
 
 ## Remaining decisions requiring owner input
 

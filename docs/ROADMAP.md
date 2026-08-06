@@ -443,13 +443,14 @@ New systems should include:
 
 Current Phase:
 
-**Pre-Phase 1 — Documentation Foundation** (this status uses the Final implementation sequence numbering above, not the superseded preliminary numbering below)
+**Phase 2 complete — Configuration, Storage, Permissions** (this status uses the Final implementation sequence numbering above, not the superseded preliminary numbering below)
 
 Completed:
 
-* Repository structure created
-* Documentation structure created
+* Repository structure and documentation created
+* Phase 1: Core Plugin Foundation (Gradle/Paper bootstrap, module system, service registry, configuration framework, logging, WorldEdit/LuckPerms detection, API foundation)
+* Phase 2: Configuration, Storage, Permissions (typed `database` config, SQLite repository/migration boundary, audit log, real LuckPerms permission resolution, layered authorization service per ADR-007)
 
 Next:
 
-* Phase 1: Core Plugin Foundation (build system, Paper bootstrap, core plugin framework)
+* Phase 3: WorldEdit Integration

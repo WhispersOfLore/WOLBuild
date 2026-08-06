@@ -4,7 +4,7 @@
 
 WOLBuild is a standalone Minecraft Java Edition plugin for Paper. It owns builder workflows, GUI state, projects, resource metadata, placement policy, audit contracts, and public extension boundaries. It must start and provide its documented core experience without WeGo or any other optional ecosystem plugin.
 
-The target baseline is Paper/Minecraft 1.26.2 with Java 21+. The Paper plugin layer composes core services, modules, storage, and integration adapters; modules communicate through contracts and events rather than direct internal dependencies.
+The target baseline is Paper/Minecraft 1.26.2 with Java 25+. The Paper plugin layer composes core services, modules, storage, and integration adapters; modules communicate through contracts and events rather than direct internal dependencies.
 
 ## Dependency model
 
@@ -56,7 +56,7 @@ LuckPerms resolves server permission/group grants. WOLBuild evaluates a layered 
 
 ## Known risks
 
-- Paper 1.26.2 and Java 21+ toolchain compatibility must be verified against the actual Paper API before implementation.
+- Paper 1.26.2 and Java 25+ toolchain compatibility must be verified against the actual Paper API before implementation.
 - WorldEdit and FAWE API/version behavior may constrain schematic/async design.
 - LuckPerms integration needs clear behavior during reload/unavailability.
 - Large payloads, previews, and concurrent placements require enforced budgets and cleanup.
@@ -64,7 +64,7 @@ LuckPerms resolves server permission/group grants. WOLBuild evaluates a layered 
 
 ## Remaining owner decisions
 
-- Approve the final Paper 1.26.2 / Java 21+ compatibility matrix (Paper API surface, toolchain, and CI target).
+- Approve the final Paper 1.26.2 / Java 25+ compatibility matrix (Paper API surface, toolchain, and CI target).
 - Confirm initial storage provider, backup location, retention, and migration/rollback policy.
 - Confirm WorldEdit/FAWE support matrix and whether FAWE may be preferred automatically.
 - Confirm LuckPerms group-to-project-role mapping policy.

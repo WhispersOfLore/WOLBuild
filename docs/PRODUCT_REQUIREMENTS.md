@@ -2,7 +2,7 @@
 
 ## Product statement
 
-WOLBuild is a standalone GUI-first platform for Minecraft Java Edition builder and staff teams. It targets Paper 1.26.2 on Java 21+ and must support professional, multi-team servers rather than small-server assumptions. WeGo is optional and no WOLBuild workflow may require WeGo source code or runtime presence.
+WOLBuild is a standalone GUI-first platform for Minecraft Java Edition builder and staff teams. It targets Paper 1.26.2 on Java 25+ and must support professional, multi-team servers rather than small-server assumptions. WeGo is optional and no WOLBuild workflow may require WeGo source code or runtime presence.
 
 ## Primary users
 

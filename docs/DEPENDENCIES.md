@@ -111,7 +111,7 @@ Paper 1.26.2
 Required Runtime:
 
 ```text
-Java 21+
+Java 25+
 ```
 
 Purpose:

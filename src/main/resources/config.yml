@@ -1,0 +1,17 @@
+# WOLBuild configuration.
+# Only core and database exist as of Phase 2 (docs/CONFIGURATION.md);
+# builder/schematics/assets/holograms sections are added by the phases that
+# implement those systems, not before.
+
+core:
+  # Enables additional startup/diagnostic logging.
+  debug: false
+  # Message language. Only en_US exists today.
+  language: en_US
+
+database:
+  # Storage provider. Only sqlite is implemented today; mysql/postgresql
+  # are named future options (docs/CONFIGURATION.md) with no provider yet.
+  type: sqlite
+  # SQLite database file, relative to the plugin's data folder.
+  file: wolbuild.db

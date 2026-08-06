@@ -214,7 +214,7 @@ Developers should have access to:
 Recommended:
 
 * Minecraft Paper
-* Java 21+
+* Java 25+
 * Modern Paper API
 
 ---
@@ -334,6 +334,6 @@ License information will be added as the project develops.
 
 Current Status:
 
-**Foundation Development**
+**Phase 2 complete — Configuration, Storage, Permissions**
 
-The project structure has been created and development is beginning.
+Phase 1 (Core Plugin Foundation) and Phase 2 (Configuration, Storage, Permissions) are implemented and tested; see docs/ROADMAP.md's "Current Project Status" for the authoritative, up-to-date phase tracking (the "Development Roadmap" phase list above is an early sketch superseded by docs/ROADMAP.md's Final implementation sequence).

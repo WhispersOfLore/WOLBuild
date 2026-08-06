@@ -1,0 +1,145 @@
+name: WOLBuild
+version: '${version}'
+main: net.whispersoflore.wolbuild.WOLBuild
+api-version: '26.2'
+author: WhispersOfLore
+description: Standalone GUI-first Paper builder platform.
+load: POSTWORLD
+
+# WorldEdit and LuckPerms are required primary integrations (docs/DEPENDENCIES.md)
+# but are still declared as soft dependencies: WOLBuild must load and enable
+# even when they are absent, and only refuses to enable the operational
+# modules that need them (starting Phase 3/2). Declaring them here just
+# ensures they are already loaded/enabled by the time WOLBuild probes for
+# them, per the documented loading order.
+softdepend:
+  - WorldEdit
+  - LuckPerms
+
+commands:
+  wolbuild:
+    description: WOLBuild command center and diagnostics.
+    usage: /wolbuild [reload|debug]
+    permission: wolbuild.use
+
+# Full permission surface from docs/PERMISSIONS.md, declared ahead of the
+# features that will enforce most of them (that document's own status is
+# "stable naming blueprint; no permission node is implemented yet"). Only
+# wolbuild.use, wolbuild.reload, and wolbuild.admin are checked by Phase 1
+# code; the rest exist so LuckPerms/staff can configure roles ahead of
+# feature rollout without further plugin.yml churn.
+permissions:
+  wolbuild.*:
+    description: Grants full access to WOLBuild.
+    default: false
+    children:
+      wolbuild.use: true
+      wolbuild.builder.mode: true
+      wolbuild.builder.hud: true
+      wolbuild.tools.use: true
+      wolbuild.assets.view: true
+      wolbuild.assets.use: true
+      wolbuild.assets.manage: true
+      wolbuild.schematics.view: true
+      wolbuild.schematics.save: true
+      wolbuild.schematics.load: true
+      wolbuild.schematics.manage: true
+      wolbuild.clipboard.copy: true
+      wolbuild.clipboard.paste: true
+      wolbuild.preview.use: true
+      wolbuild.preview.confirm: true
+      wolbuild.projects.view: true
+      wolbuild.projects.create: true
+      wolbuild.projects.manage: true
+      wolbuild.items.use: true
+      wolbuild.staff.audit.view: true
+      wolbuild.admin: true
+      wolbuild.reload: true
+
+  wolbuild.admin:
+    description: Administrative configuration, diagnostics, and cross-scope management.
+    default: op
+
+  wolbuild.reload:
+    description: Reload supported configuration after validation.
+    default: op
+
+  wolbuild.use:
+    description: Open the permitted WOLBuild entry point.
+    default: op
+
+  wolbuild.builder.mode:
+    description: Enter and leave Builder Mode.
+    default: op
+
+  wolbuild.builder.hud:
+    description: Use personal Builder HUD controls.
+    default: op
+
+  wolbuild.tools.use:
+    description: Use approved standard builder tools.
+    default: op
+
+  wolbuild.assets.view:
+    description: Browse assets.
+    default: op
+
+  wolbuild.assets.use:
+    description: Use assets.
+    default: op
+
+  wolbuild.assets.manage:
+    description: Curate assets.
+    default: op
+
+  wolbuild.schematics.view:
+    description: Browse schematics.
+    default: op
+
+  wolbuild.schematics.save:
+    description: Save schematics.
+    default: op
+
+  wolbuild.schematics.load:
+    description: Place schematics.
+    default: op
+
+  wolbuild.schematics.manage:
+    description: Manage schematics.
+    default: op
+
+  wolbuild.clipboard.copy:
+    description: Copy a clipboard selection.
+    default: op
+
+  wolbuild.clipboard.paste:
+    description: Submit a clipboard placement.
+    default: op
+
+  wolbuild.preview.use:
+    description: Create a placement preview.
+    default: op
+
+  wolbuild.preview.confirm:
+    description: Commit an approved placement.
+    default: op
+
+  wolbuild.projects.view:
+    description: View projects.
+    default: op
+
+  wolbuild.projects.create:
+    description: Create projects.
+    default: op
+
+  wolbuild.projects.manage:
+    description: Administer projects.
+    default: op
+
+  wolbuild.items.use:
+    description: Open and obtain approved browser items.
+    default: op
+
+  wolbuild.staff.audit.view:
+    description: View audit data.
+    default: op

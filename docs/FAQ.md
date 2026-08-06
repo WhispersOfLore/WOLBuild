@@ -55,7 +55,7 @@ The target platform is:
 ```text id="7j3e3r"
 Minecraft 1.26.2
 Paper Server
-Java 21+
+Java 25+
 ```
 
 Supported versions may expand in the future.

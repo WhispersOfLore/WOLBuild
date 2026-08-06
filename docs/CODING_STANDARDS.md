@@ -44,7 +44,7 @@ Avoid:
 WOLBuild targets:
 
 ```
-Java 21+
+Java 25+
 ```
 
 Code should use modern Java features when appropriate.
