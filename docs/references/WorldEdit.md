@@ -1,0 +1,3 @@
+# WorldEdit Integration Reference
+
+WorldEdit is a **required primary integration** and the editing-engine provider for selections, clipboards, transforms, capture, and schematic execution. WOLBuild wraps it behind capabilities; feature modules do not call WorldEdit directly. WOLBuild fails to enable operational building modules when WorldEdit is absent or incompatible — there is no native fallback path for core editing operations. FAWE may optionally optimize a compatible WorldEdit execution path but does not replace the WorldEdit requirement. Validate version compatibility, scheduler rules, format support, cancellation, and protection interaction per release.
