@@ -1,5 +1,7 @@
 # Current Task
 
-Phase 2 (Configuration, Storage, Permissions) is complete and verified (`./gradlew clean build` green, 53/53 tests passing, shadowJar produced with shaded sqlite-jdbc).
+Owner approved continuous progress through Phases 7, 8, and 9 without stopping between phases (2026-08-06), then delivered the final 9-phase report. Owner then requested a follow-on "player-experience layer" (2026-08-06): commands (`/build`/`/schematic`/`/assets`/`/project`/`/wego`) and GUIs (Main Menu extension, Builder/Schematic/Asset/Project/WeGo/Favorites/Settings menus) wired to every existing service, explicitly scoped as "continue from current state, do not re-audit or rewrite."
 
-No open owner decisions are blocking Phase 3. See `memory/next-session.md` for what Phase 3 (WorldEdit Integration) needs.
+Player-experience layer is complete and verified (338/338 tests passing): all five commands, all six new menus, `ProjectService.listMembers` (the one small service extension required for membership display), `GuiModule` reordered to enable last, docs/memory synced. Delivered the completion report.
+
+Owner then approved "Phase 10 Player Experience Layer" and requested one targeted cleanup (2026-08-06): decouple `GuiModule` from `BuilderService`/WorldEdit availability so the GUI framework (and Asset/Project/WeGo/Favorites/Settings menus) stays available even when WorldEdit is down. Explicitly scoped as "do not redesign the architecture" -- no service, permission, or command changes. Complete and verified (342/342 tests passing): `GuiModule` now only hard-requires `AuthorizationService`; every menu (including Builder) is independently gated on its own backing service; `FavoritesMenu` degrades gracefully with nullable Schematic/Asset resolvers. Owner stated this completes the WOLBuild player experience.

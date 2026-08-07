@@ -19,7 +19,7 @@ Hooks detect, validate versions, expose health state, and can be disabled indepe
 
 ## Current status
 
-Adapter contracts planned; provider compatibility is validated per release.
+WorldEdit and LuckPerms have real adapter implementations as of Phase 3 (`WorldEditAdapter`/`WorldEditService`, `LuckPermsPermissionResolver`/`PermissionResolver`) -- detection-only hook plus a separately-constructed capability class, matching this document's "capability, not direct provider access" rule. As of Phase 9, WeGo also has a real implementation, but with a notable shape difference: `WeGoHook` is detection-only exactly like the required-integration hooks, but there is no companion capability-adapter class importing WeGo's own API types at all -- WeGo has no published API artifact this project compiles against, so the real capability (`WeGoMappingService`/`WeGoMappingManager`) is pure local identity-mapping bookkeeping that never calls into WeGo, satisfying "no source-code access assumption" literally. FAWE, WorldGuard, PlaceholderAPI, ItemsAdder, and Citizens adapter contracts remain planned for their respective later phases.
 
 ## Engineering Contract
 

@@ -22,7 +22,11 @@ Assets are scoped catalog records: `Asset {id, type, owner, scope, metadata, pol
 
 Require view/use/manage plus project/resource policy. Providers normalize external assets via adapters. Enforce ownership, revision/conflict checks, sanitization, and audit; cache metadata, stream payloads, and cap queries. Community sharing is future and needs explicit moderation policy.
 
-## Superseded preliminary notes
+### Implementation status
+
+**Foundation implemented as of Phase 7** (`AssetService`/`SqliteAssetRepository`): `save`/`get`/`search` with pagination, tag/type/scope/owner filtering, and an optional `linkedSchematicId` reference. No provider adapters (external asset sources), revision/conflict handling, or archive/restore. The Item Browser (a separate, provider-adapter-backed catalog for vanilla/ItemsAdder items) was **not** built this phase despite docs/ARCHITECTURE_REVIEW.md's module-layout note that Assets and Items eventually share one module -- it needs its own optional-integration adapter (ItemsAdder) and still isn't scheduled.
+
+**Player-experience layer (post-Phase-9)**: `/assets` command (no-args opens `AssetMenu`; `list`/`favorites` subcommands) and `AssetMenu` itself (browse with category/scope filters, favorite-on-click, a Recent tab) are now wired. No free-text search box -- there is no chat/anvil text-input mechanism anywhere in this GUI framework, so filtering is button-driven (category cycle, scope cycle), matching this doc's own "Prefer GUI" philosophy from docs/COMMANDS.md rather than a `/assets search <text>` command.
 
 The remainder of this document is retained as historical planning context only and predates the Engineering Specification above. It is not an implementation source. Where it conflicts with the Engineering Specification — permission node names or the catalog data model — the Engineering Specification governs.
 

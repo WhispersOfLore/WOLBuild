@@ -3,6 +3,7 @@ package net.whispersoflore.wolbuild.core;
 import org.bukkit.Server;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.Plugin;
 
 import java.io.File;
 import java.io.IOException;
@@ -23,6 +24,7 @@ public final class FakePluginContext implements PluginContext {
     public String name = "WOLBuild";
     public String version = "0.1.0-test";
     public Server server;
+    public Plugin plugin;
     public final Logger logger = Logger.getLogger("WOLBuild-Test");
     public File dataFolder = createTempDataFolder();
     public FileConfiguration config = new YamlConfiguration();
@@ -67,6 +69,11 @@ public final class FakePluginContext implements PluginContext {
     @Override
     public void reloadConfig() {
         reloadConfigCalls++;
+    }
+
+    @Override
+    public Plugin asPlugin() {
+        return plugin;
     }
 
     private static File createTempDataFolder() {

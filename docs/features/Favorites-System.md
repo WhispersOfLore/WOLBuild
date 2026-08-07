@@ -22,6 +22,12 @@ Favorites are personal pointers to assets, schematics, items, tools, or projects
 
 Favorite ownership is personal; access is rechecked when displayed/used, preventing private-resource leakage. Use bounded indexed lists and batched writes. Team favorites need explicit visibility/role policy.
 
+### Implementation status
+
+**Foundation implemented as of Phase 7** (`FavoritesService`/`SqliteFavoritesRepository`): add/remove/list, opaque `(resourceType, resourceId)` pointers, no copied metadata, natural-key uniqueness (favoriting twice is a no-op). No dedicated permission node -- gated by the base `wolbuild.use` node per docs/ARCHITECTURE_REVIEW.md's "extend the table first" rule. No `ordinal` (manual reordering) or configured max-entries/sort-default/events yet -- newest-first ordering by `createdAt` is the only sort today.
+
+**Player-experience layer (post-Phase-9)**: a cross-catalog `FavoritesMenu` (reachable from the Main Menu and `/assets favorites`) lists every favorite, resolving a display name through whichever catalog service owns that `resourceType` ("schematic"/"asset"); clicking an entry un-favorites it. `AssetMenu`'s own browse view separately favorites an asset on click, feeding the same underlying list.
+
 ## Superseded preliminary notes
 
 The remainder of this document is retained as historical planning context only and predates the Engineering Specification above. It is not an implementation source. Where it conflicts with the Engineering Specification — permission node names or the per-favorite storage model — the Engineering Specification governs.

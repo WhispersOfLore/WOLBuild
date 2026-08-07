@@ -1,6 +1,6 @@
 # Notifications
 
-Notifications communicate success, progress, warning, denial, and recoverable failure without flooding builders. They identify the affected resource/action, offer a next step when useful, and use text plus color/icon. Persistent staff/audit events are distinct from transient action-bar feedback. Rate limits and per-player preferences prevent noise. Planned.
+Notifications communicate success, progress, warning, denial, and recoverable failure without flooding builders. They identify the affected resource/action, offer a next step when useful, and use text plus color/icon. Persistent staff/audit events are distinct from transient action-bar feedback. Rate limits and per-player preferences prevent noise. **Foundation implemented as of Phase 5** (`NotificationDispatcher`): severity-based channel selection (action bar for success/progress, chat for warning/denial/error). Rate limits, per-player preferences, and the persistent staff inbox remain planned -- no configuration exists yet to drive them.
 
 ## Engineering Specification
 

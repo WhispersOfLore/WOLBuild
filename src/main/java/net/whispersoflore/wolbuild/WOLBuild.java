@@ -1,9 +1,16 @@
 package net.whispersoflore.wolbuild;
 
 import net.whispersoflore.wolbuild.core.PluginContext;
+import net.whispersoflore.wolbuild.plugin.AssetsCommand;
+import net.whispersoflore.wolbuild.plugin.BuildCommand;
+import net.whispersoflore.wolbuild.plugin.ProjectCommand;
+import net.whispersoflore.wolbuild.plugin.SchematicCommand;
 import net.whispersoflore.wolbuild.plugin.WOLBuildBootstrap;
+import net.whispersoflore.wolbuild.plugin.WeGoCommand;
 import net.whispersoflore.wolbuild.plugin.WolBuildCommand;
+import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
@@ -22,14 +29,28 @@ public final class WOLBuild extends JavaPlugin implements PluginContext {
         bootstrap = new WOLBuildBootstrap(this);
         bootstrap.enable();
 
-        PluginCommand command = getCommand("wolbuild");
-        if (command != null) {
-            WolBuildCommand executor = new WolBuildCommand(bootstrap, getName(), getVersion());
-            command.setExecutor(executor);
-            command.setTabCompleter(executor);
-        } else {
-            getLogger().warning("The 'wolbuild' command is not registered; check plugin.yml.");
+        WolBuildCommand wolbuild = new WolBuildCommand(bootstrap, getName(), getVersion());
+        registerCommand("wolbuild", wolbuild, wolbuild);
+        BuildCommand build = new BuildCommand(bootstrap);
+        registerCommand("build", build, build);
+        SchematicCommand schematic = new SchematicCommand(bootstrap);
+        registerCommand("schematic", schematic, schematic);
+        AssetsCommand assets = new AssetsCommand(bootstrap);
+        registerCommand("assets", assets, assets);
+        ProjectCommand project = new ProjectCommand(bootstrap);
+        registerCommand("project", project, project);
+        WeGoCommand wego = new WeGoCommand(bootstrap);
+        registerCommand("wego", wego, wego);
+    }
+
+    private void registerCommand(String name, CommandExecutor executor, org.bukkit.command.TabCompleter tabCompleter) {
+        PluginCommand command = getCommand(name);
+        if (command == null) {
+            getLogger().warning("The '" + name + "' command is not registered; check plugin.yml.");
+            return;
         }
+        command.setExecutor(executor);
+        command.setTabCompleter(tabCompleter);
     }
 
     @Override
@@ -42,5 +63,10 @@ public final class WOLBuild extends JavaPlugin implements PluginContext {
     @Override
     public String getVersion() {
         return getPluginMeta().getVersion();
+    }
+
+    @Override
+    public Plugin asPlugin() {
+        return this;
     }
 }

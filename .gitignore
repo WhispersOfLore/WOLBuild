@@ -1,6 +1,7 @@
 # Gradle
 .gradle/
 build/
+.kotlin/
 !gradle/wrapper/gradle-wrapper.jar
 
 # IDE
@@ -13,3 +14,18 @@ build/
 
 # OS
 .DS_Store
+
+# Local test server (Paper server + installed plugins/worlds used for manual testing)
+test-server/
+run/
+server/
+
+# Local databases (SqliteDatabaseProvider's runtime output, e.g. plugins/WOLBuild/*.db)
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/

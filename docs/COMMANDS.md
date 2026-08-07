@@ -415,6 +415,14 @@ These depend on future WOLBuild ecosystem features.
 
 Status:
 
-**Command Design Phase**
+**Implemented (player-experience layer, post-Phase-9)**
 
-Commands are documented before implementation to ensure consistent development.
+`/wolbuild [reload|debug]`, `/build [on|off|info]`, `/schematic [save|load|confirm|list|info]`, `/assets [list|favorites]`, `/project [create|list|info|members|addmember|removemember]`, and `/wego [list|define|remove]` are all real, thin entry points calling the corresponding service (`BuilderService`/`SchematicService`/`AssetService`/`ProjectService`/`WeGoMappingService`) -- no business logic lives in a command. Differences from this doc's original sketch, each because the underlying service doesn't support the sketched action (not an oversight):
+
+* No `/schematic delete` -- `SchematicService` has no delete method.
+* No `/project open`/`/project close` -- there is no `ProjectSession` to open/close (see docs/features/Project-Sessions.md).
+* `/project addmember`/`/project removemember` added beyond the original sketch -- `ProjectService` already fully implements membership management (Phase 8) and needed an in-game entry point.
+* `/wego` (not sketched in this doc originally, added with Phase 9) covers WeGo mapping management, admin-only.
+* No `/assets search <text>` or other free-text-input subcommands anywhere -- there is no chat/anvil text-capture mechanism in this GUI framework; filtering is button-driven in the GUIs instead, matching this doc's own "Prefer GUI" rule.
+
+No-args on every player-facing command opens the matching GUI menu (`GuiService.openMenu`) instead of duplicating menu content as chat output. `/tools` and `/preview` remain undocumented-in-code -- no dedicated Builder Tools or Preview System phase has been implemented yet.

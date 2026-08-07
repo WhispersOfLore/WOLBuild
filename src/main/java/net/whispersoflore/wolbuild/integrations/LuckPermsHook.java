@@ -1,34 +1,37 @@
 package net.whispersoflore.wolbuild.integrations;
 
-import net.luckperms.api.LuckPerms;
-import net.luckperms.api.LuckPermsProvider;
-import net.luckperms.api.model.user.User;
-import net.luckperms.api.util.Tristate;
-import net.whispersoflore.wolbuild.api.authorization.PermissionResolver;
 import net.whispersoflore.wolbuild.api.integration.IntegrationStatus;
 import org.bukkit.Server;
 import org.bukkit.plugin.Plugin;
 
-import java.util.Optional;
-import java.util.UUID;
-
 /**
  * Required primary integration (docs/DEPENDENCIES.md). {@link #probe} only
- * detects presence through Bukkit's {@code PluginManager}, never touching
- * LuckPerms's own classes, so it stays safe when LuckPerms is absent
- * (see {@link IntegrationHook}). {@link #connect()} and the
- * {@link PermissionResolver} methods below are the Phase 2 addition --
- * WOLBuild now resolves permissions/groups through the real LuckPerms API,
- * not just presence. Callers must only invoke {@link #connect()} after a
- * probe has reported LuckPerms {@code AVAILABLE}.
+ * detects presence through Bukkit's {@code PluginManager} and never imports
+ * LuckPerms's own classes anywhere in this class -- not just in
+ * {@link #probe} itself.
+ * <p>
+ * This split (detection-only hook + separate {@link LuckPermsPermissionResolver}
+ * for the real capability) exists because JVM bytecode verification
+ * resolves every type referenced anywhere in a class's methods at
+ * class-link time (i.e. as soon as the class is first instantiated), not
+ * lazily per method call. A single class mixing safe detection with real
+ * LuckPerms API calls -- as this class did for the rest of Phase 2 --
+ * would throw {@code NoClassDefFoundError} merely from {@code new
+ * LuckPermsHook()} -- which {@link IntegrationManager#register} does
+ * unconditionally -- if LuckPerms's jar is genuinely absent from the
+ * server, defeating the entire "WOLBuild still enables without it" rule.
+ * Confirmed empirically while building the Phase 3 {@code WorldEditHook}/
+ * {@code WorldEditAdapter} split and fixed retroactively here (see
+ * memory/decisions.md). {@link LuckPermsPermissionResolver} is only ever
+ * constructed by {@code WOLBuildBootstrap} after this hook's probe already
+ * reported LuckPerms {@code AVAILABLE}, so its LuckPerms-referencing
+ * methods are never linked unless LuckPerms is actually present.
  */
-public final class LuckPermsHook implements IntegrationHook, PermissionResolver {
+public final class LuckPermsHook implements IntegrationHook {
 
     public static final String ID = "luckperms";
     public static final String DISPLAY_NAME = "LuckPerms";
     static final String PLUGIN_NAME = "LuckPerms";
-
-    private volatile LuckPerms api;
 
     @Override
     public String id() {
@@ -57,38 +60,5 @@ public final class LuckPermsHook implements IntegrationHook, PermissionResolver 
                     "LuckPerms is installed but not enabled.");
         }
         return IntegrationStatus.available(ID, DISPLAY_NAME, true, plugin.getPluginMeta().getVersion());
-    }
-
-    /** Binds to the live LuckPerms API. Only call once {@link #probe} reports AVAILABLE. */
-    public void connect() {
-        this.api = LuckPermsProvider.get();
-    }
-
-    public boolean isConnected() {
-        return api != null;
-    }
-
-    @Override
-    public Optional<Boolean> checkPermission(UUID actorId, String node) {
-        LuckPerms lp = api;
-        if (lp == null) {
-            return Optional.empty();
-        }
-        User user = lp.getUserManager().getUser(actorId);
-        if (user == null) {
-            return Optional.empty();
-        }
-        Tristate result = user.getCachedData().getPermissionData().checkPermission(node);
-        return result == Tristate.UNDEFINED ? Optional.empty() : Optional.of(result.asBoolean());
-    }
-
-    /** The actor's LuckPerms primary group, or empty when unresolvable. */
-    public Optional<String> primaryGroup(UUID actorId) {
-        LuckPerms lp = api;
-        if (lp == null) {
-            return Optional.empty();
-        }
-        User user = lp.getUserManager().getUser(actorId);
-        return user == null ? Optional.empty() : Optional.of(user.getPrimaryGroup());
     }
 }

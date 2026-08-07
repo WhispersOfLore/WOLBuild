@@ -2,7 +2,9 @@
 
 The Schematic Library is the durable, searchable catalog of structural payloads. Each record has immutable ID, name, owner, project/global scope, format/version, dimensions, tags, access policy, checksum, retention state, and payload reference.
 
-Builders browse paginated metadata, filter by scope/tags/author, inspect compatibility, then begin a placement plan. Libraries do not automatically expose a file because a record exists; resource policy and project scope are evaluated for each action. Payloads load lazily, metadata is indexed, and large payload retention is configurable. Planned.
+Builders browse paginated metadata, filter by scope/tags/author, inspect compatibility, then begin a placement plan. Libraries do not automatically expose a file because a record exists; resource policy and project scope are evaluated for each action. Payloads load lazily, metadata is indexed, and large payload retention is configurable. **Foundation implemented as of Phase 6**: `SchematicRecord`/`SqliteSchematicRepository` (metadata in SQLite, one payload file per schematic, never inline). No pagination/search/filter -- `SchematicService#listByOwner` is still a flat, unpaginated list (unlike `AssetService#search`'s `Page<T>`); that gap wasn't closed by the player-experience layer, since it's a service-layer change, not a GUI one. **`PROJECT` scope added in Phase 8** (`SchematicScope.PROJECT`, nullable `SchematicRecord.projectId`), alongside `PERSONAL`/`SERVER`.
+
+**Player-experience layer (post-Phase-9)**: `/schematic [save|load|confirm|list|info]` and `SchematicMenu` (browse owned schematics, save with a generated name, prepare-then-confirm/cancel placement) are now wired -- the browse view shows every owned schematic up to what fits in the menu grid, since the underlying service still has no pagination.
 
 ## Engineering Specification
 

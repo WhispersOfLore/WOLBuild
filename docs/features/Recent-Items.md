@@ -2,7 +2,9 @@
 
 Recent Items offers a personal return path to recently selected assets, schematics, items, and projects. Records store opaque resource ID, type, last-used time, and minimal display context—not copied payloads. Access is resolved again at display and execution, removing deleted or inaccessible entries.
 
-Recents are per-player, bounded, configurable, and clearable. Updates are batched and never block placement or UI interaction. Planned.
+Recents are per-player, bounded, configurable, and clearable. Updates are batched and never block placement or UI interaction. **Foundation implemented as of Phase 7** (`RecentsService`/`SqliteRecentsRepository`): record/list/clear, opaque `(resourceType, resourceId)` pointers, re-using a resource updates its `lastUsedAt` in place rather than growing an unbounded history. `list(limit)` bounds the read; no configured max-entry write-time cap yet.
+
+**Player-experience layer (post-Phase-9)**: `AssetMenu`'s Recent tab is the first real consumer -- browsing an asset records it, and the Recent tab lists a player's recently-used assets (filtered to `resourceType == "asset"`), resolving display names live through `AssetService#get`. Schematics/items/projects don't record recents yet -- only Asset Library wires this in so far.
 
 ## Engineering Specification
 

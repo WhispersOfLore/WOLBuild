@@ -1,6 +1,10 @@
 # Main Menu
 
-The Main Menu is the permission-filtered WOLBuild command center. It shows active project/session context and routes to Builder, Projects, Assets, Schematics, Items, and Settings; staff-only Administration is shown only when authorized. It preserves context on return, uses shared Back/Close controls, and never loads full libraries synchronously. Planned.
+The Main Menu is the permission-filtered WOLBuild command center. It shows active project/session context and routes to Builder, Projects, Assets, Schematics, Items, and Settings; staff-only Administration is shown only when authorized. It preserves context on return, uses shared Back/Close controls, and never loads full libraries synchronously. **Foundation implemented as of Phase 5** (`MainMenu`): routes to Builder only, since Projects/Assets/Schematics/Items/Settings/Administration don't exist yet -- their slots stay empty rather than showing a dead entry, per this doc's "hidden modules produce no dead entry" rule.
+
+**Player-experience layer (post-Phase-9)**: `MainMenu` now also routes to Builder, Schematics, Assets, Projects, Favorites, and Settings, each gated on its backing menu actually being registered in `MenuRegistry` (still "no dead entry" when a module is unhealthy); the WeGo slot additionally checks live WeGo plugin health through `IntegrationService`, not just service presence, since `WeGoMappingService` is registered whenever LuckPerms is healthy regardless of whether WeGo itself is installed. Items/Administration entries remain unbuilt (no Item Browser, no dedicated Administration menu -- staff use `/wolbuild debug`).
+
+**Phase 10 cleanup**: the Builder slot is now presence-gated too, not unconditional as originally shipped -- `GuiModule` no longer hard-requires `BuilderService`, so a WorldEdit outage hides the Builder (and Schematic) slot without taking down Assets/Projects/Favorites/Settings/WeGo alongside it. See docs/ARCHITECTURE_REVIEW.md "Post-Phase-10 clarification".
 
 ## Engineering Specification
 

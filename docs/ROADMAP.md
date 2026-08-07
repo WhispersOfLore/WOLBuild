@@ -443,14 +443,21 @@ New systems should include:
 
 Current Phase:
 
-**Phase 2 complete — Configuration, Storage, Permissions** (this status uses the Final implementation sequence numbering above, not the superseded preliminary numbering below)
+**Phase 9 complete — Optional WeGo Integration. All 9 phases of the Final implementation sequence are now complete.** (this status uses the Final implementation sequence numbering above, not the superseded preliminary numbering below)
 
 Completed:
 
 * Repository structure and documentation created
 * Phase 1: Core Plugin Foundation (Gradle/Paper bootstrap, module system, service registry, configuration framework, logging, WorldEdit/LuckPerms detection, API foundation)
 * Phase 2: Configuration, Storage, Permissions (typed `database` config, SQLite repository/migration boundary, audit log, real LuckPerms permission resolution, layered authorization service per ADR-007)
+* Phase 3: WorldEdit Integration (`WorldEditService` capability adapter -- selection, clipboard, paste, undo/redo, session management -- behind provider-neutral types; FAWE support unaffected since nothing outside the adapter touches WorldEdit types)
+* Phase 4: Builder Engine (`BuilderModule` -- the first real feature module -- session lifecycle, permission-gated operations framework routed through `WorldEditService`/`AuthorizationService`, session-scoped selection/clipboard/paste-request/undo/redo, cancellable session/operation events; see docs/ARCHITECTURE_REVIEW.md "Post-Phase-4 clarification" for the Clipboard ownership split with the future Schematic/Placement module)
+* Phase 5: GUI Framework (`GuiModule` -- shared menu lifecycle/registration/navigation/click-revalidation per ADR-003, `MainMenu` + `BuilderMenu` foundations, `NotificationDispatcher`, cancellable `MenuOpenEvent`/`MenuCloseEvent`; `/build` command wiring deliberately deferred to design together with this layer, per owner decision)
+* Phase 6: Schematic System (`SchematicModule` -- `SchematicService` save/load/confirm/cancel, `SqliteSchematicRepository` metadata+payload storage, `WorldEditService` extended with schematic capture/load capability, cancellable `SchematicPlacementPlanEvent` plus observational `SchematicSavedEvent`/`SchematicPlacementCommittedEvent`; `WorldEditService.paste(...)` is only ever called from `SchematicService#confirm`, never from `#load` -- no destructive placement without confirmation, per ADR-005)
+* Phase 7: Asset Library (`AssetModule` -- `AssetService` save/get/search with pagination and tag/type/scope/owner filtering, `linkedSchematicId` asset-to-schematic reference per ADR-004; `FavoritesService`/`RecentsService` as the first real shared cross-catalog overlays, both storage-backed; Item Browser deliberately not built this phase, see docs/ARCHITECTURE_REVIEW.md "Post-Phase-7 clarification")
+* Phase 8: Project System (`ProjectModule` -- `ProjectService` create/get/listForMember, membership add/remove gated by both the base `wolbuild.projects.manage` permission and the actor's project role per ADR-007's layered-authorization principle, `PROJECT` scope added to Schematic/Asset via new non-destructive migrations; observational `ProjectStateChangedEvent`/`ProjectMemberAddedEvent`; `ProjectSession` and collaboration approval workflows deliberately not built this phase, see docs/ARCHITECTURE_REVIEW.md "Post-Phase-8 clarification")
+* Phase 9: Optional WeGo Integration (`WeGoModule` -- `WeGoHook` detection-only health reporting; `WeGoMappingService`/`WeGoMappingManager`/`SqliteWeGoMappingRepository` implement explicit, administrator-defined identity mapping, `wolbuild.admin`-gated on every method including reads; no WeGo API dependency exists anywhere in this codebase, satisfying "no source-code access assumption" literally -- see docs/ARCHITECTURE_REVIEW.md "Post-Phase-9 clarification")
 
 Next:
 
-* Phase 3: WorldEdit Integration
+* No further roadmap phases remain. Open, owner-scoped follow-on work (commands/GUI entry points for every service built across Phases 4-9, `ProjectSession`, WeGo authority-mode wiring, and the other items in docs/ARCHITECTURE_REVIEW.md's "Remaining decisions") is tracked there and in memory/known-issues.md, not as a numbered phase.

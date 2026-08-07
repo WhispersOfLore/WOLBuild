@@ -20,7 +20,7 @@ Events document thread context, cancellation semantics, ordering, and payload ve
 
 ## Current status
 
-Planned public contract; names are design placeholders until API review.
+The Builder family has real implementations as of Phase 4: `BuilderSessionStartEvent`/`BuilderOperationEvent` (cancellable, pre-action), `BuilderSessionEndEvent`/`BuilderOperationCompletedEvent` (observational, post-action). As of Phase 6, the Resource and Placement families also have real (partial) implementations, scoped to schematics: `SchematicSavedEvent` (observational, Resource -- "fires after durable completion"), `SchematicPlacementPlanEvent` (cancellable, Placement -- "plan event is cancellable"), `SchematicPlacementCommittedEvent` (observational, Placement -- "committed event is post-action"). As of Phase 8, the Project family also has real implementations: `ProjectStateChangedEvent` (observational, fires after a project is created) and `ProjectMemberAddedEvent` (observational, fires after a membership is added) -- both post-action, matching the pattern of every other observational event in this table. Asset-family Resource events (`AssetPublishedEvent`) and Integration family events remain planned for the phases that implement those systems.
 
 ## Engineering Contract
 

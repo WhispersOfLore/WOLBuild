@@ -2,6 +2,7 @@ package net.whispersoflore.wolbuild.core;
 
 import org.bukkit.Server;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.plugin.Plugin;
 
 import java.io.File;
 import java.util.logging.Logger;
@@ -30,4 +31,12 @@ public interface PluginContext {
     void saveDefaultConfig();
 
     void reloadConfig();
+
+    /**
+     * Self as a {@link Plugin}. Needed starting Phase 5: Bukkit's
+     * {@code PluginManager.registerEvents(Listener, Plugin)} requires a
+     * concrete plugin owner reference for the GUI listener; nothing else in
+     * the bootstrap chain has one.
+     */
+    Plugin asPlugin();
 }

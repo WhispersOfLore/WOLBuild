@@ -48,6 +48,7 @@ dependencies {
     implementation("org.xerial:sqlite-jdbc:3.53.2.1")
 
     testImplementation("io.papermc.paper:paper-api:$paperApiVersion")
+    testImplementation("com.sk89q.worldedit:worldedit-bukkit:$worldEditVersion")
     testImplementation("net.luckperms:api:$luckPermsVersion")
     testImplementation(platform("org.junit:junit-bom:5.11.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")

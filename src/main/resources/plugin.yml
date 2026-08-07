@@ -21,6 +21,26 @@ commands:
     description: WOLBuild command center and diagnostics.
     usage: /wolbuild [reload|debug]
     permission: wolbuild.use
+  build:
+    description: Enter Builder Mode or open the builder workspace.
+    usage: /build [on|off|info]
+    permission: wolbuild.builder.mode
+  schematic:
+    description: Save, load, and browse schematics.
+    usage: /schematic [save|load|confirm|list|info]
+    permission: wolbuild.schematics.view
+  assets:
+    description: Browse the asset library.
+    usage: /assets [list|favorites]
+    permission: wolbuild.assets.view
+  project:
+    description: Manage builder projects.
+    usage: /project [create|list|info|members|addmember|removemember]
+    permission: wolbuild.projects.view
+  wego:
+    description: Manage optional WeGo ecosystem identity mappings.
+    usage: /wego [list|define|remove]
+    permission: wolbuild.admin
 
 # Full permission surface from docs/PERMISSIONS.md, declared ahead of the
 # features that will enforce most of them (that document's own status is

@@ -2,7 +2,7 @@
 
 Saving captures a validated selection into a durable schematic record. The builder chooses name, scope, tags, and optional project; the service verifies ownership, selection/world rules, size limit, data compatibility, and storage capacity before writing payload and metadata atomically.
 
-The audit record names actor, source scope, dimensions, and outcome. Payload capture/storage is bounded and asynchronous where safe; partial failure never publishes a usable record. Requires `wolbuild.schematics.save` and project/resource policy. Planned.
+The audit record names actor, source scope, dimensions, and outcome. Payload capture/storage is bounded and asynchronous where safe; partial failure never publishes a usable record. Requires `wolbuild.schematics.save` and project/resource policy. **Foundation implemented as of Phase 6** (`SchematicService#save`): validates the selection, captures it via `WorldEditService` into Sponge Schematic bytes, then writes payload and metadata together (payload file, then the row referencing it, on the same storage thread -- a failed payload write means the metadata row is never inserted, so no partial record is ever visible). Project/resource policy has no effect yet since Projects don't exist until Phase 8.
 
 ## Engineering Specification
 
