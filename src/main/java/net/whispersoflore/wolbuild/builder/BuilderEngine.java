@@ -17,6 +17,7 @@ import net.whispersoflore.wolbuild.api.events.BuilderSessionStartEvent;
 import net.whispersoflore.wolbuild.api.worldedit.OperationResult;
 import net.whispersoflore.wolbuild.api.worldedit.RegionBounds;
 import net.whispersoflore.wolbuild.api.worldedit.WorldEditService;
+import net.whispersoflore.wolbuild.core.ToolsConfig;
 import net.whispersoflore.wolbuild.core.WolLogger;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
@@ -39,14 +40,21 @@ public final class BuilderEngine implements BuilderService {
     private final WorldEditService worldEdit;
     private final Server server;
     private final WolLogger logger;
+    private final ToolsConfig toolsConfig;
 
     public BuilderEngine(BuilderSessionManager sessions, AuthorizationService authorization,
                           WorldEditService worldEdit, Server server, WolLogger logger) {
+        this(sessions, authorization, worldEdit, server, logger, ToolsConfig.defaults());
+    }
+
+    public BuilderEngine(BuilderSessionManager sessions, AuthorizationService authorization,
+                          WorldEditService worldEdit, Server server, WolLogger logger, ToolsConfig toolsConfig) {
         this.sessions = sessions;
         this.authorization = authorization;
         this.worldEdit = worldEdit;
         this.server = server;
         this.logger = logger;
+        this.toolsConfig = toolsConfig;
     }
 
     @Override
@@ -121,7 +129,74 @@ public final class BuilderEngine implements BuilderService {
             case PASTE_REQUEST -> executePasteRequest(actor, session, request);
             case UNDO -> fromOperationResult(worldEdit.undo(actor), "undo");
             case REDO -> fromOperationResult(worldEdit.redo(actor), "redo");
+            case SET_POSITION_1 -> executeSetPosition(actor, session, request, true);
+            case SET_POSITION_2 -> executeSetPosition(actor, session, request, false);
+            case CLEAR_SELECTION -> executeClearSelection(actor, session);
+            case SET_BLOCKS -> executeSetBlocks(actor, session, request);
+            case REPLACE_BLOCKS -> executeReplaceBlocks(actor, session, request);
         };
+    }
+
+    private BuilderResult executeSetPosition(Player actor, BuilderSession session, BuilderOperationRequest request, boolean isFirst) {
+        if (request.target() == null) {
+            return BuilderResult.failure("missing-target", "A position is required.");
+        }
+        OperationResult result = isFirst
+                ? worldEdit.setPosition1(actor, request.target())
+                : worldEdit.setPosition2(actor, request.target());
+        BuilderResult outcome = fromOperationResult(result, isFirst ? "set-position-1" : "set-position-2");
+        return outcome.success() ? syncSelection(actor, session, outcome) : outcome;
+    }
+
+    private BuilderResult executeClearSelection(Player actor, BuilderSession session) {
+        BuilderResult result = fromOperationResult(worldEdit.clearSelection(actor), "clear-selection");
+        if (result.success()) {
+            sessions.replace(session.actorId(), session.withSelection(null));
+        }
+        return result;
+    }
+
+    private BuilderResult executeSetBlocks(Player actor, BuilderSession session, BuilderOperationRequest request) {
+        if (request.pattern() == null || request.pattern().isBlank()) {
+            return BuilderResult.failure("missing-pattern", "A pattern is required.");
+        }
+        BuilderResult tooLarge = rejectIfSelectionTooLarge(actor);
+        if (tooLarge != null) {
+            return tooLarge;
+        }
+        return fromOperationResult(worldEdit.setBlocks(actor, request.pattern()), "set");
+    }
+
+    private BuilderResult executeReplaceBlocks(Player actor, BuilderSession session, BuilderOperationRequest request) {
+        if (request.pattern() == null || request.pattern().isBlank()) {
+            return BuilderResult.failure("missing-pattern", "A pattern is required.");
+        }
+        if (request.mask() == null || request.mask().isBlank()) {
+            return BuilderResult.failure("missing-mask", "A mask is required.");
+        }
+        BuilderResult tooLarge = rejectIfSelectionTooLarge(actor);
+        if (tooLarge != null) {
+            return tooLarge;
+        }
+        return fromOperationResult(worldEdit.replaceBlocks(actor, request.mask(), request.pattern()), "replace");
+    }
+
+    /** Safety net (docs/features/WorldEdit-Tools.md "Safety"): refuses a Set/Replace larger than the configured cap instead of blocking the main thread indefinitely. */
+    private BuilderResult rejectIfSelectionTooLarge(Player actor) {
+        Optional<RegionBounds> selection = worldEdit.currentSelection(actor);
+        if (selection.isPresent() && selection.get().volume() > toolsConfig.maxOperationVolume()) {
+            return BuilderResult.failure("selection-too-large",
+                    "Selection is " + selection.get().volume() + " blocks; the configured limit is "
+                            + toolsConfig.maxOperationVolume() + ".");
+        }
+        return null;
+    }
+
+    /** Re-reads the live WorldEdit selection into session state after a pos1/pos2 change, same as {@link #executeSelect}. */
+    private BuilderResult syncSelection(Player actor, BuilderSession session, BuilderResult outcome) {
+        worldEdit.currentSelection(actor)
+                .ifPresent(bounds -> sessions.replace(session.actorId(), session.withSelection(bounds)));
+        return outcome;
     }
 
     private BuilderResult executeSelect(Player actor, BuilderSession session) {
@@ -163,10 +238,12 @@ public final class BuilderEngine implements BuilderService {
 
     private static String permissionFor(BuilderOperationType type) {
         return switch (type) {
-            case SELECT -> "wolbuild.tools.use";
+            case SELECT, SET_POSITION_1, SET_POSITION_2, CLEAR_SELECTION -> "wolbuild.tools.use";
             case COPY -> "wolbuild.clipboard.copy";
             case PASTE_REQUEST -> "wolbuild.clipboard.paste";
             case UNDO, REDO -> "wolbuild.builder.mode";
+            case SET_BLOCKS -> "wolbuild.tools.set";
+            case REPLACE_BLOCKS -> "wolbuild.tools.replace";
         };
     }
 }

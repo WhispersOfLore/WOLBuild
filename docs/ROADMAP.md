@@ -461,3 +461,12 @@ Completed:
 Next:
 
 * No further roadmap phases remain. Open, owner-scoped follow-on work (commands/GUI entry points for every service built across Phases 4-9, `ProjectSession`, WeGo authority-mode wiring, and the other items in docs/ARCHITECTURE_REVIEW.md's "Remaining decisions") is tracked there and in memory/known-issues.md, not as a numbered phase.
+
+## WorldEdit Tools expansion (post-Phase-9, lettered not numbered -- see docs/features/WorldEdit-Tools.md)
+
+The GUI-driven WorldEdit tool suite (tool framework, Pattern Library, Selection Wand, visual selection, Set/Replace) is tracked as its own lettered sequence rather than folded into the nine numbered phases above, since it builds on top of an already-complete foundation rather than being part of it.
+
+* **Phase A -- done**: tool framework skeleton, Selection GUI, wand configuration, position 1/2, non-destructive particle selection visualization, Pattern Library, basic Set/Replace, a hard-cap safety guard on operation volume.
+* **Phase B -- not started**: richer Clipboard screen (copy/cut/paste with rotate/flip), schematic/clipboard ghost-preview visualization before paste.
+* **Phase C -- not started**: brushes, terrain tools, full mask system (needs free-text mask entry, which needs a text-capture mechanism this GUI framework doesn't have yet).
+* **Phase D -- not started**: presets, a WorldEdit history browser GUI, async/queued execution with progress and cancellation for very large operations.

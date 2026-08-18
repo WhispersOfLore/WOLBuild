@@ -15,3 +15,19 @@ database:
   type: sqlite
   # SQLite database file, relative to the plugin's data folder.
   file: wolbuild.db
+
+tools:
+  # Safety cap (docs/features/WorldEdit-Tools.md "Safety"): Set/Replace
+  # refuse to run against a selection larger than this many blocks instead
+  # of blocking the main thread on a huge synchronous WorldEdit operation.
+  max-operation-volume: 250000
+
+wand:
+  # The item WOLBuild's own selection wand listener recognizes -- separate
+  # from WorldEdit's own default wand item. A Bukkit Material name.
+  material: WOODEN_AXE
+  # Draws a temporary, non-destructive particle outline of the actor's
+  # current selection after every wand click (docs/adr/ADR-006).
+  show-selection: true
+  # Includes position coordinates in the wand's click feedback message.
+  show-coordinates: true

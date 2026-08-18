@@ -12,6 +12,9 @@
 | Schematic | A durable structure payload with metadata, ownership, access policy, and version information. |
 | Hook | An optional adapter to another plugin, such as WorldEdit or PlaceholderAPI. |
 | Extension | A third-party component registered through the WOLBuild public API. |
+| Pattern | A saved, reusable weighted-block composition in the native Pattern Library, distinct from a raw WorldEdit pattern string it compiles into. |
+| Selection wand | A WOLBuild-tagged item that sets WorldEdit selection positions on click, independent of WorldEdit's own wand item. |
+| Visualization | An ephemeral, non-destructive client-side rendering of a selection boundary; never a real block placement. |
 
 Use **asset** for a catalog entry and **schematic** for its structural payload. Use **preview** only for a reversible representation and **placement** only for an action that may change a world. “Builder” is a capability, not an assumption that a player is staff.
 

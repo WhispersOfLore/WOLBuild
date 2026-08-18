@@ -60,11 +60,19 @@ class PluginResourcesTest {
     void pluginYmlDeclaresEveryPermissionFromThePermissionsDoc() throws IOException {
         Map<String, Object> permissions = rawPermissions();
 
-        // docs/PERMISSIONS.md's 22-node table plus the wolbuild.* wildcard parent.
-        assertEquals(23, permissions.size());
+        // docs/PERMISSIONS.md's 28-node table (22 plus 6 added by the WorldEdit
+        // Tools phase: tools.set/replace, patterns.view/manage, wand.use/manage)
+        // plus the wolbuild.* wildcard parent.
+        assertEquals(29, permissions.size());
         assertTrue(permissions.containsKey("wolbuild.*"));
         assertTrue(permissions.containsKey("wolbuild.builder.mode"));
         assertTrue(permissions.containsKey("wolbuild.schematics.manage"));
+        assertTrue(permissions.containsKey("wolbuild.tools.set"));
+        assertTrue(permissions.containsKey("wolbuild.tools.replace"));
+        assertTrue(permissions.containsKey("wolbuild.patterns.view"));
+        assertTrue(permissions.containsKey("wolbuild.patterns.manage"));
+        assertTrue(permissions.containsKey("wolbuild.wand.use"));
+        assertTrue(permissions.containsKey("wolbuild.wand.manage"));
     }
 
     @Test

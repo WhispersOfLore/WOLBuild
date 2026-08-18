@@ -3,16 +3,26 @@ package net.whispersoflore.wolbuild.integrations;
 import com.sk89q.worldedit.EditSession;
 import com.sk89q.worldedit.EmptyClipboardException;
 import com.sk89q.worldedit.IncompleteRegionException;
+import com.sk89q.worldedit.LocalConfiguration;
 import com.sk89q.worldedit.LocalSession;
+import com.sk89q.worldedit.MaxChangedBlocksException;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.bukkit.BukkitPlayer;
+import com.sk89q.worldedit.extension.factory.MaskFactory;
+import com.sk89q.worldedit.extension.factory.PatternFactory;
+import com.sk89q.worldedit.extension.input.InputParseException;
+import com.sk89q.worldedit.extension.input.ParserContext;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
+import com.sk89q.worldedit.function.mask.Mask;
+import com.sk89q.worldedit.function.pattern.Pattern;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.regions.Region;
+import com.sk89q.worldedit.regions.RegionSelector;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import com.sk89q.worldedit.session.SessionManager;
 import com.sk89q.worldedit.world.World;
+import net.whispersoflore.wolbuild.api.worldedit.BlockPosition;
 import net.whispersoflore.wolbuild.api.worldedit.OperationResult;
 import net.whispersoflore.wolbuild.api.worldedit.RegionBounds;
 import org.bukkit.entity.Player;
@@ -24,6 +34,8 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
@@ -341,6 +353,297 @@ class WorldEditAdapterTest {
             OperationResult result = adapter.loadSchematicIntoClipboard(bukkitPlayer, new byte[] {1, 2, 3, 4, 5});
 
             assertFalse(result.success());
+        }
+    }
+
+    @Test
+    void setPosition1DelegatesToTheRegionSelectorAndReportsSuccess() {
+        Player bukkitPlayer = mock(Player.class);
+        WorldEdit we = mock(WorldEdit.class);
+        SessionManager sessionManager = mock(SessionManager.class);
+        LocalSession session = mock(LocalSession.class);
+        World world = mock(World.class);
+        RegionSelector selector = mock(RegionSelector.class);
+
+        try (MockedStatic<WorldEdit> worldEdit = mockStatic(WorldEdit.class);
+             MockedStatic<BukkitAdapter> bukkitAdapter = mockStatic(BukkitAdapter.class)) {
+            worldEdit.when(WorldEdit::getInstance).thenReturn(we);
+            com.sk89q.worldedit.entity.Player actor = mockActorAndSession(bukkitPlayer, we, bukkitAdapter);
+            when(we.getSessionManager()).thenReturn(sessionManager);
+            when(sessionManager.get(actor)).thenReturn(session);
+            when(actor.getWorld()).thenReturn(world);
+            when(we.getConfiguration()).thenReturn(mock(LocalConfiguration.class));
+            when(session.getRegionSelector(world)).thenReturn(selector);
+            when(selector.selectPrimary(eq(BlockVector3.at(1, 2, 3)), any())).thenReturn(true);
+
+            OperationResult result = adapter.setPosition1(bukkitPlayer, new BlockPosition("world", 1, 2, 3));
+
+            assertTrue(result.success());
+            verify(session).dispatchCUISelection(actor);
+        }
+    }
+
+    @Test
+    void setPosition1ReportsFailureWhenTheSelectorRejectsThePosition() {
+        Player bukkitPlayer = mock(Player.class);
+        WorldEdit we = mock(WorldEdit.class);
+        SessionManager sessionManager = mock(SessionManager.class);
+        LocalSession session = mock(LocalSession.class);
+        World world = mock(World.class);
+        RegionSelector selector = mock(RegionSelector.class);
+
+        try (MockedStatic<WorldEdit> worldEdit = mockStatic(WorldEdit.class);
+             MockedStatic<BukkitAdapter> bukkitAdapter = mockStatic(BukkitAdapter.class)) {
+            worldEdit.when(WorldEdit::getInstance).thenReturn(we);
+            com.sk89q.worldedit.entity.Player actor = mockActorAndSession(bukkitPlayer, we, bukkitAdapter);
+            when(we.getSessionManager()).thenReturn(sessionManager);
+            when(sessionManager.get(actor)).thenReturn(session);
+            when(actor.getWorld()).thenReturn(world);
+            when(we.getConfiguration()).thenReturn(mock(LocalConfiguration.class));
+            when(session.getRegionSelector(world)).thenReturn(selector);
+            when(selector.selectPrimary(any(), any())).thenReturn(false);
+
+            OperationResult result = adapter.setPosition1(bukkitPlayer, new BlockPosition("world", 1, 2, 3));
+
+            assertFalse(result.success());
+        }
+    }
+
+    @Test
+    void setPosition2DelegatesToTheRegionSelectorAndReportsSuccess() {
+        Player bukkitPlayer = mock(Player.class);
+        WorldEdit we = mock(WorldEdit.class);
+        SessionManager sessionManager = mock(SessionManager.class);
+        LocalSession session = mock(LocalSession.class);
+        World world = mock(World.class);
+        RegionSelector selector = mock(RegionSelector.class);
+
+        try (MockedStatic<WorldEdit> worldEdit = mockStatic(WorldEdit.class);
+             MockedStatic<BukkitAdapter> bukkitAdapter = mockStatic(BukkitAdapter.class)) {
+            worldEdit.when(WorldEdit::getInstance).thenReturn(we);
+            com.sk89q.worldedit.entity.Player actor = mockActorAndSession(bukkitPlayer, we, bukkitAdapter);
+            when(we.getSessionManager()).thenReturn(sessionManager);
+            when(sessionManager.get(actor)).thenReturn(session);
+            when(actor.getWorld()).thenReturn(world);
+            when(we.getConfiguration()).thenReturn(mock(LocalConfiguration.class));
+            when(session.getRegionSelector(world)).thenReturn(selector);
+            when(selector.selectSecondary(any(), any())).thenReturn(true);
+
+            OperationResult result = adapter.setPosition2(bukkitPlayer, new BlockPosition("world", 4, 5, 6));
+
+            assertTrue(result.success());
+        }
+    }
+
+    @Test
+    void clearSelectionClearsTheRegionSelector() {
+        Player bukkitPlayer = mock(Player.class);
+        WorldEdit we = mock(WorldEdit.class);
+        SessionManager sessionManager = mock(SessionManager.class);
+        LocalSession session = mock(LocalSession.class);
+        World world = mock(World.class);
+        RegionSelector selector = mock(RegionSelector.class);
+
+        try (MockedStatic<WorldEdit> worldEdit = mockStatic(WorldEdit.class);
+             MockedStatic<BukkitAdapter> bukkitAdapter = mockStatic(BukkitAdapter.class)) {
+            worldEdit.when(WorldEdit::getInstance).thenReturn(we);
+            com.sk89q.worldedit.entity.Player actor = mockActorAndSession(bukkitPlayer, we, bukkitAdapter);
+            when(we.getSessionManager()).thenReturn(sessionManager);
+            when(sessionManager.get(actor)).thenReturn(session);
+            when(actor.getWorld()).thenReturn(world);
+            when(session.getRegionSelector(world)).thenReturn(selector);
+
+            OperationResult result = adapter.clearSelection(bukkitPlayer);
+
+            assertTrue(result.success());
+            verify(selector).clear();
+        }
+    }
+
+    @Test
+    void setBlocksFailsWhenNoSelectionIsDefined() throws Exception {
+        Player bukkitPlayer = mock(Player.class);
+        WorldEdit we = mock(WorldEdit.class);
+        SessionManager sessionManager = mock(SessionManager.class);
+        LocalSession session = mock(LocalSession.class);
+        World world = mock(World.class);
+
+        try (MockedStatic<WorldEdit> worldEdit = mockStatic(WorldEdit.class);
+             MockedStatic<BukkitAdapter> bukkitAdapter = mockStatic(BukkitAdapter.class)) {
+            worldEdit.when(WorldEdit::getInstance).thenReturn(we);
+            com.sk89q.worldedit.entity.Player actor = mockActorAndSession(bukkitPlayer, we, bukkitAdapter);
+            when(we.getSessionManager()).thenReturn(sessionManager);
+            when(sessionManager.get(actor)).thenReturn(session);
+            when(actor.getWorld()).thenReturn(world);
+            when(session.getSelection(world)).thenThrow(new IncompleteRegionException());
+
+            OperationResult result = adapter.setBlocks(bukkitPlayer, "stone");
+
+            assertFalse(result.success());
+            assertEquals("No selection is defined.", result.errorMessage());
+        }
+    }
+
+    @Test
+    void setBlocksSucceedsAndReportsAffectedBlocks() throws Exception {
+        Player bukkitPlayer = mock(Player.class);
+        WorldEdit we = mock(WorldEdit.class);
+        SessionManager sessionManager = mock(SessionManager.class);
+        LocalSession session = mock(LocalSession.class);
+        World world = mock(World.class);
+        Region region = mock(Region.class);
+        EditSession editSession = mock(EditSession.class);
+        PatternFactory patternFactory = mock(PatternFactory.class);
+        Pattern pattern = mock(Pattern.class);
+
+        try (MockedStatic<WorldEdit> worldEdit = mockStatic(WorldEdit.class);
+             MockedStatic<BukkitAdapter> bukkitAdapter = mockStatic(BukkitAdapter.class)) {
+            worldEdit.when(WorldEdit::getInstance).thenReturn(we);
+            com.sk89q.worldedit.entity.Player actor = mockActorAndSession(bukkitPlayer, we, bukkitAdapter);
+            when(we.getSessionManager()).thenReturn(sessionManager);
+            when(sessionManager.get(actor)).thenReturn(session);
+            when(actor.getWorld()).thenReturn(world);
+            when(session.getSelection(world)).thenReturn(region);
+            when(we.newEditSession(world)).thenReturn(editSession);
+            when(we.getPatternFactory()).thenReturn(patternFactory);
+            when(patternFactory.parseFromInput(eq("50%stone,50%dirt"), any(ParserContext.class))).thenReturn(pattern);
+            when(editSession.setBlocks(region, pattern)).thenReturn(500);
+
+            OperationResult result = adapter.setBlocks(bukkitPlayer, "50%stone,50%dirt");
+
+            assertTrue(result.success());
+            assertEquals(500, result.affectedBlocks());
+            verify(session).remember(editSession);
+        }
+    }
+
+    @Test
+    void setBlocksFailsOnUnparseablePatternInput() throws Exception {
+        Player bukkitPlayer = mock(Player.class);
+        WorldEdit we = mock(WorldEdit.class);
+        SessionManager sessionManager = mock(SessionManager.class);
+        LocalSession session = mock(LocalSession.class);
+        World world = mock(World.class);
+        Region region = mock(Region.class);
+        EditSession editSession = mock(EditSession.class);
+        PatternFactory patternFactory = mock(PatternFactory.class);
+
+        try (MockedStatic<WorldEdit> worldEdit = mockStatic(WorldEdit.class);
+             MockedStatic<BukkitAdapter> bukkitAdapter = mockStatic(BukkitAdapter.class)) {
+            worldEdit.when(WorldEdit::getInstance).thenReturn(we);
+            com.sk89q.worldedit.entity.Player actor = mockActorAndSession(bukkitPlayer, we, bukkitAdapter);
+            when(we.getSessionManager()).thenReturn(sessionManager);
+            when(sessionManager.get(actor)).thenReturn(session);
+            when(actor.getWorld()).thenReturn(world);
+            when(session.getSelection(world)).thenReturn(region);
+            when(we.newEditSession(world)).thenReturn(editSession);
+            when(we.getPatternFactory()).thenReturn(patternFactory);
+            when(patternFactory.parseFromInput(eq("not-a-real-block"), any(ParserContext.class)))
+                    .thenThrow(new InputParseException("unknown block"));
+
+            OperationResult result = adapter.setBlocks(bukkitPlayer, "not-a-real-block");
+
+            assertFalse(result.success());
+            assertTrue(result.errorMessage().contains("Invalid pattern"));
+        }
+    }
+
+    @Test
+    void setBlocksFailsWhenTooManyBlocksWouldChange() throws Exception {
+        Player bukkitPlayer = mock(Player.class);
+        WorldEdit we = mock(WorldEdit.class);
+        SessionManager sessionManager = mock(SessionManager.class);
+        LocalSession session = mock(LocalSession.class);
+        World world = mock(World.class);
+        Region region = mock(Region.class);
+        EditSession editSession = mock(EditSession.class);
+        PatternFactory patternFactory = mock(PatternFactory.class);
+        Pattern pattern = mock(Pattern.class);
+
+        try (MockedStatic<WorldEdit> worldEdit = mockStatic(WorldEdit.class);
+             MockedStatic<BukkitAdapter> bukkitAdapter = mockStatic(BukkitAdapter.class)) {
+            worldEdit.when(WorldEdit::getInstance).thenReturn(we);
+            com.sk89q.worldedit.entity.Player actor = mockActorAndSession(bukkitPlayer, we, bukkitAdapter);
+            when(we.getSessionManager()).thenReturn(sessionManager);
+            when(sessionManager.get(actor)).thenReturn(session);
+            when(actor.getWorld()).thenReturn(world);
+            when(session.getSelection(world)).thenReturn(region);
+            when(we.newEditSession(world)).thenReturn(editSession);
+            when(we.getPatternFactory()).thenReturn(patternFactory);
+            when(patternFactory.parseFromInput(eq("stone"), any(ParserContext.class))).thenReturn(pattern);
+            when(editSession.setBlocks(region, pattern)).thenThrow(new MaxChangedBlocksException(1));
+
+            OperationResult result = adapter.setBlocks(bukkitPlayer, "stone");
+
+            assertFalse(result.success());
+            assertEquals("Too many blocks changed at once.", result.errorMessage());
+        }
+    }
+
+    @Test
+    void replaceBlocksSucceedsAndReportsAffectedBlocks() throws Exception {
+        Player bukkitPlayer = mock(Player.class);
+        WorldEdit we = mock(WorldEdit.class);
+        SessionManager sessionManager = mock(SessionManager.class);
+        LocalSession session = mock(LocalSession.class);
+        World world = mock(World.class);
+        Region region = mock(Region.class);
+        EditSession editSession = mock(EditSession.class);
+        PatternFactory patternFactory = mock(PatternFactory.class);
+        MaskFactory maskFactory = mock(MaskFactory.class);
+        Pattern pattern = mock(Pattern.class);
+        Mask mask = mock(Mask.class);
+
+        try (MockedStatic<WorldEdit> worldEdit = mockStatic(WorldEdit.class);
+             MockedStatic<BukkitAdapter> bukkitAdapter = mockStatic(BukkitAdapter.class)) {
+            worldEdit.when(WorldEdit::getInstance).thenReturn(we);
+            com.sk89q.worldedit.entity.Player actor = mockActorAndSession(bukkitPlayer, we, bukkitAdapter);
+            when(we.getSessionManager()).thenReturn(sessionManager);
+            when(sessionManager.get(actor)).thenReturn(session);
+            when(actor.getWorld()).thenReturn(world);
+            when(session.getSelection(world)).thenReturn(region);
+            when(we.newEditSession(world)).thenReturn(editSession);
+            when(we.getMaskFactory()).thenReturn(maskFactory);
+            when(we.getPatternFactory()).thenReturn(patternFactory);
+            when(maskFactory.parseFromInput(eq("#solid"), any(ParserContext.class))).thenReturn(mask);
+            when(patternFactory.parseFromInput(eq("stone"), any(ParserContext.class))).thenReturn(pattern);
+            when(editSession.replaceBlocks(region, mask, pattern)).thenReturn(250);
+
+            OperationResult result = adapter.replaceBlocks(bukkitPlayer, "#solid", "stone");
+
+            assertTrue(result.success());
+            assertEquals(250, result.affectedBlocks());
+        }
+    }
+
+    @Test
+    void replaceBlocksFailsOnUnparseableMaskInput() throws Exception {
+        Player bukkitPlayer = mock(Player.class);
+        WorldEdit we = mock(WorldEdit.class);
+        SessionManager sessionManager = mock(SessionManager.class);
+        LocalSession session = mock(LocalSession.class);
+        World world = mock(World.class);
+        Region region = mock(Region.class);
+        EditSession editSession = mock(EditSession.class);
+        MaskFactory maskFactory = mock(MaskFactory.class);
+
+        try (MockedStatic<WorldEdit> worldEdit = mockStatic(WorldEdit.class);
+             MockedStatic<BukkitAdapter> bukkitAdapter = mockStatic(BukkitAdapter.class)) {
+            worldEdit.when(WorldEdit::getInstance).thenReturn(we);
+            com.sk89q.worldedit.entity.Player actor = mockActorAndSession(bukkitPlayer, we, bukkitAdapter);
+            when(we.getSessionManager()).thenReturn(sessionManager);
+            when(sessionManager.get(actor)).thenReturn(session);
+            when(actor.getWorld()).thenReturn(world);
+            when(session.getSelection(world)).thenReturn(region);
+            when(we.newEditSession(world)).thenReturn(editSession);
+            when(we.getMaskFactory()).thenReturn(maskFactory);
+            when(maskFactory.parseFromInput(eq("???"), any(ParserContext.class)))
+                    .thenThrow(new InputParseException("bad mask"));
+
+            OperationResult result = adapter.replaceBlocks(bukkitPlayer, "???", "stone");
+
+            assertFalse(result.success());
+            assertTrue(result.errorMessage().contains("Invalid mask or pattern"));
         }
     }
 

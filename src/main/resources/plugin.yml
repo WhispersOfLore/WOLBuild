@@ -19,7 +19,7 @@ softdepend:
 commands:
   wolbuild:
     description: WOLBuild command center and diagnostics.
-    usage: /wolbuild [reload|debug]
+    usage: /wolbuild [reload|debug|wand|patterns]
     permission: wolbuild.use
   build:
     description: Enter Builder Mode or open the builder workspace.
@@ -42,12 +42,14 @@ commands:
     usage: /wego [list|define|remove]
     permission: wolbuild.admin
 
-# Full permission surface from docs/PERMISSIONS.md, declared ahead of the
-# features that will enforce most of them (that document's own status is
-# "stable naming blueprint; no permission node is implemented yet"). Only
-# wolbuild.use, wolbuild.reload, and wolbuild.admin are checked by Phase 1
-# code; the rest exist so LuckPerms/staff can configure roles ahead of
-# feature rollout without further plugin.yml churn.
+# Full permission surface from docs/PERMISSIONS.md. wolbuild.use, .reload,
+# .admin, .builder.mode, .tools.use/.set/.replace, .clipboard.copy/.paste,
+# .schematics.*, and .preview.confirm are actively enforced (LayeredAuthorizationService
+# via AuthorizationService.authorize); the rest (including .patterns.*/
+# .wand.* below, currently enforced only at the command boundary -- see
+# PatternCommandHandler/WandCommandHandler) exist so LuckPerms/staff can
+# configure roles ahead of full feature enforcement without further
+# plugin.yml churn.
 permissions:
   wolbuild.*:
     description: Grants full access to WOLBuild.
@@ -57,6 +59,12 @@ permissions:
       wolbuild.builder.mode: true
       wolbuild.builder.hud: true
       wolbuild.tools.use: true
+      wolbuild.tools.set: true
+      wolbuild.tools.replace: true
+      wolbuild.patterns.view: true
+      wolbuild.patterns.manage: true
+      wolbuild.wand.use: true
+      wolbuild.wand.manage: true
       wolbuild.assets.view: true
       wolbuild.assets.use: true
       wolbuild.assets.manage: true
@@ -97,7 +105,31 @@ permissions:
     default: op
 
   wolbuild.tools.use:
-    description: Use approved standard builder tools.
+    description: Use approved standard builder tools (selection wand, position setting).
+    default: op
+
+  wolbuild.tools.set:
+    description: Fill the current selection with a pattern.
+    default: op
+
+  wolbuild.tools.replace:
+    description: Replace masked blocks in the current selection with a pattern.
+    default: op
+
+  wolbuild.patterns.view:
+    description: Browse the pattern library.
+    default: op
+
+  wolbuild.patterns.manage:
+    description: Create, edit, duplicate, and delete patterns.
+    default: op
+
+  wolbuild.wand.use:
+    description: Receive and use the selection wand.
+    default: op
+
+  wolbuild.wand.manage:
+    description: Change wand configuration (item, click feedback).
     default: op
 
   wolbuild.assets.view:

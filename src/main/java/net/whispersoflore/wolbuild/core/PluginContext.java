@@ -33,6 +33,14 @@ public interface PluginContext {
     void reloadConfig();
 
     /**
+     * Persists the live in-memory {@link #getConfig()} back to config.yml.
+     * Needed starting the WorldEdit Tools phase: {@code WandService#updateSettings}
+     * writes wand configuration changes made through the GUI/commands back
+     * to disk instead of only holding them in memory until next reload.
+     */
+    void saveConfig();
+
+    /**
      * Self as a {@link Plugin}. Needed starting Phase 5: Bukkit's
      * {@code PluginManager.registerEvents(Listener, Plugin)} requires a
      * concrete plugin owner reference for the GUI listener; nothing else in

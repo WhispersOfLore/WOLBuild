@@ -25,6 +25,7 @@ Startup fails clearly when a required dependency is absent or incompatible. Opti
 - **Plugin delivery:** Paper bootstrap, commands, listeners, menus, scheduler boundaries.
 - **Builder:** Builder Mode, sessions, tools, HUD, managed state.
 - **Schematic and placement:** WorldEdit-backed selection/capture/transform, immutable plans, preview, commit, audit.
+- **WorldEdit Tools (docs/features/WorldEdit-Tools.md, post-Phase-9):** Pattern Library (`pattern.PatternModule`, no WorldEdit dependency), Selection Wand (`wand.WandModule`, requires Builder), and ephemeral selection visualization (`visualization.VisualizationModule`, requires WorldEdit) -- three modules, one service each, following the established one-module-one-service convention rather than a single combined module.
 - **Assets and items:** metadata catalog, search, ownership/scope policy; no provider internals leak upward.
 - **Projects:** role-aware team context and scoped resources; project role never becomes global permission.
 - **Storage:** repository contracts, migrations, metadata/payload persistence, retention.

@@ -30,6 +30,7 @@ public final class FakePluginContext implements PluginContext {
     public FileConfiguration config = new YamlConfiguration();
     public int saveDefaultConfigCalls = 0;
     public int reloadConfigCalls = 0;
+    public int saveConfigCalls = 0;
 
     @Override
     public String getName() {
@@ -69,6 +70,11 @@ public final class FakePluginContext implements PluginContext {
     @Override
     public void reloadConfig() {
         reloadConfigCalls++;
+    }
+
+    @Override
+    public void saveConfig() {
+        saveConfigCalls++;
     }
 
     @Override

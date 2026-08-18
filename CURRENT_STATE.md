@@ -8,6 +8,8 @@ WOLBuild has completed all 9 phases of the implementation roadmap (docs/ROADMAP.
 
 **Phase 10 cleanup**: `GuiModule` no longer hard-requires `BuilderService` -- only `AuthorizationService`. The GUI framework (including Assets/Projects/WeGo/Favorites/Settings) now stays available even when WorldEdit is down; only Builder and Schematic menus disappear in that case. See docs/ARCHITECTURE_REVIEW.md "Post-Phase-10 clarification".
 
+**WorldEdit Tools Phase A (post-Phase-10)**: see docs/features/WorldEdit-Tools.md. Three new modules (`PatternModule`/`PatternService`, `WandModule`/`WandService`, `VisualizationModule`/`VisualizationService`), five new `WorldEditService` capability methods (`setPosition1`/`setPosition2`/`clearSelection`/`setBlocks`/`replaceBlocks`), five new `BuilderOperationType`s reusing `BuilderEngine`'s existing session/permission/event pipeline, five new GUI menus (`WorldEditToolsMenu`, `SelectionMenu`, `MaskMenu`, `PatternLibraryMenu`, `WandMenu`), a non-destructive particle-based selection outline (ADR-006), and `/wolbuild wand`/`/wolbuild patterns` commands. Phases B (clipboard rotate/flip, schematic ghost-preview), C (brushes, terrain tools, full masks), and D (presets, history browser, async execution) are intentionally not built yet -- see docs/ROADMAP.md "WorldEdit Tools expansion".
+
 ## Target baseline
 
 - Minecraft Java Edition / Paper: 1.26.2

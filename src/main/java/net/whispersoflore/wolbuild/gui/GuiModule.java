@@ -8,8 +8,10 @@ import net.whispersoflore.wolbuild.api.catalog.RecentsService;
 import net.whispersoflore.wolbuild.api.gui.GuiService;
 import net.whispersoflore.wolbuild.api.gui.NotificationService;
 import net.whispersoflore.wolbuild.api.integration.IntegrationService;
+import net.whispersoflore.wolbuild.api.pattern.PatternService;
 import net.whispersoflore.wolbuild.api.project.ProjectService;
 import net.whispersoflore.wolbuild.api.schematic.SchematicService;
+import net.whispersoflore.wolbuild.api.wand.WandService;
 import net.whispersoflore.wolbuild.api.wego.WeGoMappingService;
 import net.whispersoflore.wolbuild.core.Module;
 import net.whispersoflore.wolbuild.core.ServiceRegistry;
@@ -83,8 +85,26 @@ public final class GuiModule implements Module {
         // always available whenever the GUI framework itself is.
         registry.register(new SettingsMenu(authorization, integrations, gui));
 
-        services.get(BuilderService.class)
-                .ifPresent(builder -> registry.register(new BuilderMenu(builder, gui, notifications)));
+        // WorldEdit Tools (docs/features/WorldEdit-Tools.md): the shared tracker
+        // is created once regardless of which of these are present, since it's
+        // stateless until something actually uses it. Pattern Library only needs
+        // PatternService (always present -- PatternModule has no WorldEdit
+        // dependency) so it's registered independently and stays reachable even
+        // when Builder/WorldEdit is down, same "hidden modules produce no dead
+        // entry, healthy ones don't vanish either" rule as every other menu here.
+        ToolActionTracker toolActions = new ToolActionTracker();
+        services.get(PatternService.class).ifPresent(patterns -> registry.register(
+                new PatternLibraryMenu(patterns, services.get(BuilderService.class).orElse(null),
+                        authorization, gui, notifications, toolActions)));
+
+        services.get(BuilderService.class).ifPresent(builder -> {
+            registry.register(new BuilderMenu(builder, gui, notifications));
+            registry.register(new SelectionMenu(builder, gui, notifications, toolActions));
+            registry.register(new MaskMenu(gui, toolActions));
+            services.get(WandService.class)
+                    .ifPresent(wand -> registry.register(new WandMenu(wand, authorization, gui, notifications)));
+            registry.register(new WorldEditToolsMenu(gui, registry));
+        });
 
         services.get(SchematicService.class)
                 .ifPresent(schematics -> registry.register(new SchematicMenu(schematics, gui, notifications)));

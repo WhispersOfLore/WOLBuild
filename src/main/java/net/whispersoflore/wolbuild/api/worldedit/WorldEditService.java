@@ -31,8 +31,38 @@ public interface WorldEditService {
     /** The actor's current selection, or empty when undefined or WorldEdit is unavailable. */
     Optional<RegionBounds> currentSelection(Player player);
 
+    /**
+     * Sets selection position 1 (docs/features/World-Utilities.md wand
+     * workflow). Delegates to WorldEdit's own {@code RegionSelector} so the
+     * result stays a normal WorldEdit selection -- copy/set/replace/undo all
+     * keep working exactly as if the player had used {@code //pos1}.
+     */
+    OperationResult setPosition1(Player player, BlockPosition position);
+
+    /** Sets selection position 2. See {@link #setPosition1}. */
+    OperationResult setPosition2(Player player, BlockPosition position);
+
+    /** Clears the actor's current selection only -- clipboard and history are untouched. */
+    OperationResult clearSelection(Player player);
+
     /** Copies the actor's current selection into their WorldEdit clipboard. */
     OperationResult copySelectionToClipboard(Player player);
+
+    /**
+     * Fills the actor's current selection with {@code patternInput} parsed
+     * through WorldEdit's own pattern syntax (e.g. {@code "stone"} or a
+     * weighted mix like {@code "50%stone_bricks,50%cobblestone"}). Fails on
+     * an empty selection or unparseable pattern input; never throws.
+     */
+    OperationResult setBlocks(Player player, String patternInput);
+
+    /**
+     * Replaces every block in the actor's current selection matching
+     * {@code maskInput} (WorldEdit mask syntax, e.g. {@code "stone"} or
+     * {@code "#solid"}) with {@code patternInput}. Fails on an empty
+     * selection or unparseable mask/pattern input; never throws.
+     */
+    OperationResult replaceBlocks(Player player, String maskInput, String patternInput);
 
     /** Bounds of what's currently on the actor's clipboard, or empty when there is none. */
     Optional<RegionBounds> clipboardBounds(Player player);

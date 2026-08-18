@@ -458,6 +458,12 @@ Possible additions:
 
 ---
 
+# Implemented sections (as of the WorldEdit Tools phase)
+
+The rest of this document is preliminary design sketching (see its own "Current Status" below). What actually exists in `config.yml` today: `core:` (`debug`, `language`), `database:` (`type`, `file`), `tools:` (`max-operation-volume` -- docs/features/WorldEdit-Tools.md "Safety"), and `wand:` (`material`, `show-selection`, `show-coordinates` -- docs/features/WorldEdit-Tools.md "Wand configuration"). Every value is validated by `ConfigManager` at load/reload -- a present-but-wrong-typed value is a `ConfigValidationException`, never a silently-ignored default, per this document's own "Safe Defaults" principle. `builder:`, `schematics:`, `assets:`, `holograms:`, `messages.yml`, `modules.yml`, and per-setting GUI editing below are still speculative, not implemented.
+
+`wand.material` changes persist back to `config.yml` via `ConfigManager#updateWand` (`WandMenu`/`WolBuildCommand wand material`), the first setting in this file that's ever been written back at runtime rather than only read.
+
 # Current Status
 
 Status:

@@ -3,6 +3,7 @@ package net.whispersoflore.wolbuild.builder;
 import net.whispersoflore.wolbuild.api.authorization.AuthorizationService;
 import net.whispersoflore.wolbuild.api.builder.BuilderService;
 import net.whispersoflore.wolbuild.api.worldedit.WorldEditService;
+import net.whispersoflore.wolbuild.core.ConfigManager;
 import net.whispersoflore.wolbuild.core.Module;
 import net.whispersoflore.wolbuild.core.ServiceRegistry;
 import net.whispersoflore.wolbuild.core.WolLogger;
@@ -43,8 +44,10 @@ public final class BuilderModule implements Module {
         WorldEditService worldEdit = services.require(WorldEditService.class);
         AuthorizationService authorization = services.require(AuthorizationService.class);
         WolLogger logger = services.require(WolLogger.class);
+        ConfigManager config = services.require(ConfigManager.class);
 
-        BuilderEngine engine = new BuilderEngine(new BuilderSessionManager(), authorization, worldEdit, server, logger);
+        BuilderEngine engine = new BuilderEngine(
+                new BuilderSessionManager(), authorization, worldEdit, server, logger, config.tools());
         services.register(BuilderService.class, engine);
     }
 

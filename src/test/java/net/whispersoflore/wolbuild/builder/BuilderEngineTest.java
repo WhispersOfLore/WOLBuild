@@ -335,5 +335,128 @@ class BuilderEngineTest {
         assertEquals("undo-failed", result.reasonCode());
     }
 
+    // --- WorldEdit Tools: pos1/pos2/clear/set/replace ---
+
+    @Test
+    void setPosition1DelegatesToWorldEditAndSyncsTheSessionSelection() {
+        startActiveSession();
+        allow("wolbuild.tools.use");
+        BlockPosition target = new BlockPosition("world", 1, 64, 1);
+        when(worldEdit.setPosition1(actor, target)).thenReturn(OperationResult.success(1));
+        RegionBounds synced = new RegionBounds(target, new BlockPosition("world", 9, 64, 9));
+        when(worldEdit.currentSelection(actor)).thenReturn(Optional.of(synced));
+
+        BuilderResult result = engine.submitOperation(actor, BuilderOperationRequest.setPosition1(target));
+
+        assertTrue(result.success());
+        assertEquals(synced, engine.activeSession(actorId).orElseThrow().selection());
+    }
+
+    @Test
+    void setPosition1FailsWhenNoTargetIsSupplied() {
+        startActiveSession();
+        allow("wolbuild.tools.use");
+
+        BuilderResult result = engine.submitOperation(actor, BuilderOperationRequest.setPosition1(null));
+
+        assertFalse(result.success());
+        assertEquals("missing-target", result.reasonCode());
+    }
+
+    @Test
+    void setPosition2DelegatesToWorldEdit() {
+        startActiveSession();
+        allow("wolbuild.tools.use");
+        BlockPosition target = new BlockPosition("world", 5, 64, 5);
+        when(worldEdit.setPosition2(actor, target)).thenReturn(OperationResult.success(1));
+        when(worldEdit.currentSelection(actor)).thenReturn(Optional.empty());
+
+        BuilderResult result = engine.submitOperation(actor, BuilderOperationRequest.setPosition2(target));
+
+        assertTrue(result.success());
+    }
+
+    @Test
+    void clearSelectionDelegatesToWorldEditAndDropsSessionSelection() {
+        startActiveSession();
+        allow("wolbuild.tools.use");
+        RegionBounds bounds = new RegionBounds(new BlockPosition("world", 0, 0, 0), new BlockPosition("world", 9, 9, 9));
+        when(worldEdit.currentSelection(actor)).thenReturn(Optional.of(bounds));
+        engine.submitOperation(actor, BuilderOperationRequest.select());
+        when(worldEdit.clearSelection(actor)).thenReturn(OperationResult.success(0));
+
+        BuilderResult result = engine.submitOperation(actor, BuilderOperationRequest.clearSelection());
+
+        assertTrue(result.success());
+        assertEquals(null, engine.activeSession(actorId).orElseThrow().selection());
+    }
+
+    @Test
+    void setBlocksDelegatesToWorldEditWhenSelectionIsWithinTheVolumeLimit() {
+        startActiveSession();
+        allow("wolbuild.tools.set");
+        RegionBounds bounds = new RegionBounds(new BlockPosition("world", 0, 0, 0), new BlockPosition("world", 9, 9, 9));
+        when(worldEdit.currentSelection(actor)).thenReturn(Optional.of(bounds));
+        when(worldEdit.setBlocks(actor, "stone")).thenReturn(OperationResult.success(1000));
+
+        BuilderResult result = engine.submitOperation(actor, BuilderOperationRequest.setBlocks("stone"));
+
+        assertTrue(result.success());
+        assertEquals("set-applied", result.reasonCode());
+    }
+
+    @Test
+    void setBlocksFailsWhenNoPatternIsSupplied() {
+        startActiveSession();
+        allow("wolbuild.tools.set");
+
+        BuilderResult result = engine.submitOperation(actor, BuilderOperationRequest.setBlocks(null));
+
+        assertFalse(result.success());
+        assertEquals("missing-pattern", result.reasonCode());
+    }
+
+    @Test
+    void setBlocksRefusesASelectionLargerThanTheConfiguredLimit() {
+        sessions = new BuilderSessionManager();
+        engine = new BuilderEngine(sessions, authorization, worldEdit, server,
+                new WolLogger(Logger.getLogger("test"), () -> false), new net.whispersoflore.wolbuild.core.ToolsConfig(10));
+        startActiveSession();
+        allow("wolbuild.tools.set");
+        RegionBounds huge = new RegionBounds(new BlockPosition("world", 0, 0, 0), new BlockPosition("world", 99, 99, 99));
+        when(worldEdit.currentSelection(actor)).thenReturn(Optional.of(huge));
+
+        BuilderResult result = engine.submitOperation(actor, BuilderOperationRequest.setBlocks("stone"));
+
+        assertFalse(result.success());
+        assertEquals("selection-too-large", result.reasonCode());
+        org.mockito.Mockito.verify(worldEdit, org.mockito.Mockito.never()).setBlocks(any(), any());
+    }
+
+    @Test
+    void replaceBlocksDelegatesToWorldEditWithMaskAndPattern() {
+        startActiveSession();
+        allow("wolbuild.tools.replace");
+        RegionBounds bounds = new RegionBounds(new BlockPosition("world", 0, 0, 0), new BlockPosition("world", 9, 9, 9));
+        when(worldEdit.currentSelection(actor)).thenReturn(Optional.of(bounds));
+        when(worldEdit.replaceBlocks(actor, "#solid", "stone")).thenReturn(OperationResult.success(500));
+
+        BuilderResult result = engine.submitOperation(actor, BuilderOperationRequest.replaceBlocks("#solid", "stone"));
+
+        assertTrue(result.success());
+        assertEquals("replace-applied", result.reasonCode());
+    }
+
+    @Test
+    void replaceBlocksFailsWhenNoMaskIsSupplied() {
+        startActiveSession();
+        allow("wolbuild.tools.replace");
+
+        BuilderResult result = engine.submitOperation(actor, BuilderOperationRequest.replaceBlocks(null, "stone"));
+
+        assertFalse(result.success());
+        assertEquals("missing-mask", result.reasonCode());
+    }
+
     // --- service isolation is covered in BuilderModuleTest ---
 }

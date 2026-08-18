@@ -9,7 +9,10 @@ WOLBuild uses least-privilege, action-based permissions. A menu is never authori
 | `wolbuild.use` | Open the permitted WOLBuild entry point. |
 | `wolbuild.builder.mode` | Enter and leave Builder Mode. |
 | `wolbuild.builder.hud` | Use personal Builder HUD controls. |
-| `wolbuild.tools.use` | Use approved standard builder tools. |
+| `wolbuild.tools.use` | Use approved standard builder tools (selection wand, position setting). |
+| `wolbuild.tools.set`, `.replace` | Fill or replace-in-selection with a pattern (docs/features/WorldEdit-Tools.md). |
+| `wolbuild.patterns.view`, `.manage` | Browse, or create/edit/duplicate/delete, patterns in the Pattern Library. |
+| `wolbuild.wand.use`, `.manage` | Receive/use the selection wand, or change its configuration. |
 | `wolbuild.assets.view`, `.use`, `.manage` | Browse, use, or curate assets. |
 | `wolbuild.schematics.view`, `.save`, `.load`, `.manage` | Browse, create, place, or manage schematics. |
 | `wolbuild.clipboard.copy`, `.paste` | Copy or submit a clipboard placement. |
@@ -36,4 +39,4 @@ Denied actions must not expose hidden resources or staff metadata. Temporary ele
 
 ## Current status
 
-Stable naming blueprint; no permission node is implemented yet.
+Enforced today: `wolbuild.use`, `.reload`, `.admin`, `.builder.mode`, `.tools.use`/`.set`/`.replace`, `.clipboard.copy`/`.paste`, `.schematics.*`, `.preview.confirm`, `.patterns.manage` (checked inline via `AuthorizationService` in `PatternLibraryMenu`), and `.wand.use`/`.manage` (checked inline in `WandMenu`/`WolBuildCommand`). `.patterns.view` is enforced automatically by the GUI framework's per-click permission recheck (ADR-003), even though `PatternService` itself takes no actor parameter. The rest of this table remains a stable naming blueprint for LuckPerms/staff to configure roles ahead of full feature enforcement.

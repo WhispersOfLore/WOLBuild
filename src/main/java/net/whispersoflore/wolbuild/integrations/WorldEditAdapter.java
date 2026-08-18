@@ -4,19 +4,26 @@ import com.sk89q.worldedit.EditSession;
 import com.sk89q.worldedit.EmptyClipboardException;
 import com.sk89q.worldedit.IncompleteRegionException;
 import com.sk89q.worldedit.LocalSession;
+import com.sk89q.worldedit.MaxChangedBlocksException;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.WorldEditException;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
+import com.sk89q.worldedit.extension.input.InputParseException;
+import com.sk89q.worldedit.extension.input.ParserContext;
+import com.sk89q.worldedit.extension.platform.permission.ActorSelectorLimits;
 import com.sk89q.worldedit.extent.clipboard.BlockArrayClipboard;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.BuiltInClipboardFormat;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardWriter;
+import com.sk89q.worldedit.function.mask.Mask;
 import com.sk89q.worldedit.function.operation.ForwardExtentCopy;
 import com.sk89q.worldedit.function.operation.Operation;
 import com.sk89q.worldedit.function.operation.Operations;
+import com.sk89q.worldedit.function.pattern.Pattern;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.regions.Region;
+import com.sk89q.worldedit.regions.RegionSelector;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import com.sk89q.worldedit.world.World;
 import net.whispersoflore.wolbuild.api.worldedit.BlockPosition;
@@ -60,6 +67,50 @@ public final class WorldEditAdapter implements WorldEditService {
             return Optional.empty();
         } catch (RuntimeException e) {
             return Optional.empty();
+        }
+    }
+
+    @Override
+    public OperationResult setPosition1(Player player, BlockPosition position) {
+        try {
+            com.sk89q.worldedit.entity.Player actor = BukkitAdapter.adapt(player);
+            LocalSession session = WorldEdit.getInstance().getSessionManager().get(actor);
+            World world = actor.getWorld();
+            RegionSelector selector = session.getRegionSelector(world);
+            boolean changed = selector.selectPrimary(toBlockVector3(position), ActorSelectorLimits.forActor(actor));
+            session.dispatchCUISelection(actor);
+            return changed ? OperationResult.success(1) : OperationResult.failure("Position 1 unchanged.");
+        } catch (RuntimeException e) {
+            return OperationResult.failure("Failed to set position 1: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public OperationResult setPosition2(Player player, BlockPosition position) {
+        try {
+            com.sk89q.worldedit.entity.Player actor = BukkitAdapter.adapt(player);
+            LocalSession session = WorldEdit.getInstance().getSessionManager().get(actor);
+            World world = actor.getWorld();
+            RegionSelector selector = session.getRegionSelector(world);
+            boolean changed = selector.selectSecondary(toBlockVector3(position), ActorSelectorLimits.forActor(actor));
+            session.dispatchCUISelection(actor);
+            return changed ? OperationResult.success(1) : OperationResult.failure("Position 2 unchanged.");
+        } catch (RuntimeException e) {
+            return OperationResult.failure("Failed to set position 2: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public OperationResult clearSelection(Player player) {
+        try {
+            com.sk89q.worldedit.entity.Player actor = BukkitAdapter.adapt(player);
+            LocalSession session = WorldEdit.getInstance().getSessionManager().get(actor);
+            World world = actor.getWorld();
+            session.getRegionSelector(world).clear();
+            session.dispatchCUISelection(actor);
+            return OperationResult.success(0);
+        } catch (RuntimeException e) {
+            return OperationResult.failure("Failed to clear selection: " + e.getMessage());
         }
     }
 
@@ -129,6 +180,77 @@ public final class WorldEditAdapter implements WorldEditService {
         } catch (RuntimeException e) {
             return OperationResult.failure("Paste failed: " + e.getMessage());
         }
+    }
+
+    @Override
+    public OperationResult setBlocks(Player player, String patternInput) {
+        try {
+            com.sk89q.worldedit.entity.Player actor = BukkitAdapter.adapt(player);
+            LocalSession session = WorldEdit.getInstance().getSessionManager().get(actor);
+            World world = actor.getWorld();
+            Region region = session.getSelection(world);
+
+            try (EditSession editSession = WorldEdit.getInstance().newEditSession(world)) {
+                Pattern pattern = parsePattern(patternInput, actor, session, world, editSession);
+                int affected = editSession.setBlocks(region, pattern);
+                session.remember(editSession);
+                return OperationResult.success(affected);
+            }
+        } catch (IncompleteRegionException e) {
+            return OperationResult.failure("No selection is defined.");
+        } catch (InputParseException e) {
+            return OperationResult.failure("Invalid pattern: " + e.getMessage());
+        } catch (MaxChangedBlocksException e) {
+            return OperationResult.failure("Too many blocks changed at once.");
+        } catch (RuntimeException e) {
+            return OperationResult.failure("Set failed: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public OperationResult replaceBlocks(Player player, String maskInput, String patternInput) {
+        try {
+            com.sk89q.worldedit.entity.Player actor = BukkitAdapter.adapt(player);
+            LocalSession session = WorldEdit.getInstance().getSessionManager().get(actor);
+            World world = actor.getWorld();
+            Region region = session.getSelection(world);
+
+            try (EditSession editSession = WorldEdit.getInstance().newEditSession(world)) {
+                Mask mask = parseMask(maskInput, actor, session, world, editSession);
+                Pattern pattern = parsePattern(patternInput, actor, session, world, editSession);
+                int affected = editSession.replaceBlocks(region, mask, pattern);
+                session.remember(editSession);
+                return OperationResult.success(affected);
+            }
+        } catch (IncompleteRegionException e) {
+            return OperationResult.failure("No selection is defined.");
+        } catch (InputParseException e) {
+            return OperationResult.failure("Invalid mask or pattern: " + e.getMessage());
+        } catch (MaxChangedBlocksException e) {
+            return OperationResult.failure("Too many blocks changed at once.");
+        } catch (RuntimeException e) {
+            return OperationResult.failure("Replace failed: " + e.getMessage());
+        }
+    }
+
+    private static Pattern parsePattern(String input, com.sk89q.worldedit.entity.Player actor, LocalSession session,
+                                         World world, EditSession editSession) throws InputParseException {
+        ParserContext context = new ParserContext();
+        context.setActor(actor);
+        context.setSession(session);
+        context.setWorld(world);
+        context.setExtent(editSession);
+        return WorldEdit.getInstance().getPatternFactory().parseFromInput(input, context);
+    }
+
+    private static Mask parseMask(String input, com.sk89q.worldedit.entity.Player actor, LocalSession session,
+                                   World world, EditSession editSession) throws InputParseException {
+        ParserContext context = new ParserContext();
+        context.setActor(actor);
+        context.setSession(session);
+        context.setWorld(world);
+        context.setExtent(editSession);
+        return WorldEdit.getInstance().getMaskFactory().parseFromInput(input, context);
     }
 
     @Override

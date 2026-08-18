@@ -35,6 +35,7 @@ public final class MainMenu implements WolMenu {
     private static final int SLOT_FAVORITES = 14;
     private static final int SLOT_SETTINGS = 15;
     private static final int SLOT_WEGO = 16;
+    private static final int SLOT_WORLDEDIT_TOOLS = 17;
     private static final int SLOT_CLOSE = 22;
 
     private final GuiManager gui;
@@ -96,6 +97,10 @@ public final class MainMenu implements WolMenu {
             inventory.setItem(SLOT_WEGO, button(Material.ENDER_EYE, "WeGo", NamedTextColor.LIGHT_PURPLE,
                     "Optional ecosystem identity mapping"));
         }
+        if (registry.get(WorldEditToolsMenu.ID).isPresent()) {
+            inventory.setItem(SLOT_WORLDEDIT_TOOLS, button(Material.GOLDEN_AXE, "WorldEdit Tools", NamedTextColor.AQUA,
+                    "Selection, patterns, and the wand"));
+        }
         inventory.setItem(SLOT_CLOSE, button(Material.BARRIER, "Close", NamedTextColor.RED, null));
     }
 
@@ -116,6 +121,7 @@ public final class MainMenu implements WolMenu {
             case SLOT_FAVORITES -> gui.openMenu(player, FavoritesMenu.ID, ID);
             case SLOT_SETTINGS -> gui.openMenu(player, SettingsMenu.ID, ID);
             case SLOT_WEGO -> gui.openMenu(player, WeGoMenu.ID, ID);
+            case SLOT_WORLDEDIT_TOOLS -> gui.openMenu(player, WorldEditToolsMenu.ID, ID);
             case SLOT_CLOSE -> gui.closeMenu(player);
             default -> {
                 // no action assigned to this slot

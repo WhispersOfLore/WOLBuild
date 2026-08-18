@@ -105,4 +105,68 @@ class ConfigManagerTest {
 
         assertThrows(ConfigValidationException.class, manager::load);
     }
+
+    @Test
+    void loadUsesSafeDefaultsForToolsSectionWhenAbsent() {
+        FakePluginContext ctx = new FakePluginContext();
+        ConfigManager manager = new ConfigManager(ctx);
+
+        manager.load();
+
+        assertEquals(ToolsConfig.defaults(), manager.tools());
+    }
+
+    @Test
+    void loadReadsExplicitMaxOperationVolume() {
+        FakePluginContext ctx = new FakePluginContext();
+        ctx.config.set("tools.max-operation-volume", 5000);
+        ConfigManager manager = new ConfigManager(ctx);
+
+        manager.load();
+
+        assertEquals(5000L, manager.tools().maxOperationVolume());
+    }
+
+    @Test
+    void loadRejectsNonPositiveMaxOperationVolume() {
+        FakePluginContext ctx = new FakePluginContext();
+        ctx.config.set("tools.max-operation-volume", 0);
+        ConfigManager manager = new ConfigManager(ctx);
+
+        assertThrows(ConfigValidationException.class, manager::load);
+    }
+
+    @Test
+    void loadUsesSafeDefaultsForWandSectionWhenAbsent() {
+        FakePluginContext ctx = new FakePluginContext();
+        ConfigManager manager = new ConfigManager(ctx);
+
+        manager.load();
+
+        assertEquals(net.whispersoflore.wolbuild.api.wand.WandSettings.defaults(), manager.wand());
+    }
+
+    @Test
+    void loadRejectsInvalidWandMaterial() {
+        FakePluginContext ctx = new FakePluginContext();
+        ctx.config.set("wand.material", "not_a_real_material");
+        ConfigManager manager = new ConfigManager(ctx);
+
+        assertThrows(ConfigValidationException.class, manager::load);
+    }
+
+    @Test
+    void updateWandPersistsAndSavesConfig() {
+        FakePluginContext ctx = new FakePluginContext();
+        ConfigManager manager = new ConfigManager(ctx);
+        manager.load();
+
+        net.whispersoflore.wolbuild.api.wand.WandSettings updated =
+                new net.whispersoflore.wolbuild.api.wand.WandSettings("STICK", false, false);
+        manager.updateWand(updated);
+
+        assertEquals(updated, manager.wand());
+        assertEquals(1, ctx.saveConfigCalls);
+        assertEquals("STICK", ctx.config.getString("wand.material"));
+    }
 }
